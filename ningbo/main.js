@@ -12,7 +12,7 @@ $('#storyLink').onclick=()=>{if(touch)alert('第三人称冒险请用桌面浏�
 if(touch&&storyRequested)$('#storyLink').textContent='冒险需电脑'
 if(story)document.body.classList.add('adventure')
 let r
-try{r=new T.WebGLRenderer({canvas,antialias:!story,preserveDrawingBuffer:true,powerPreference:"high-performance"})}
+try{r=new T.WebGLRenderer({canvas,antialias:true,preserveDrawingBuffer:true,powerPreference:"high-performance"})}
 catch(e){document.body.classList.add('fallback');$('#load').innerHTML='当前浏览器未启用 WebGL 2，正在显示校园鸟瞰图。请用支持硬件加速的浏览器漫游。';throw e}
 const world=new T.Scene(),cam=new T.PerspectiveCamera(46,1,.08,1900)
 const sky=new T.HemisphereLight(0xfffaff,0xe8d7c7,1.73),sun=new T.DirectionalLight(0xffefcc,2.1)

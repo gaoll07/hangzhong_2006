@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { walker } from './walker.js'
+import { walker, pace } from './walker.js'
 
 test('jump, head clearance and landing',()=>{
  const p=walker([[0,0,3,3,1,0,2.3,3]])
@@ -32,10 +32,15 @@ test('sprint cannot pass through a thin wall at a slow frame rate',()=>{
 
 test('stair tread contact while climbing and descending',()=>{
  const p=walker(Array.from({length:10},(_,i)=>[0,-(i+.5)*.32,1,.16,1,0,0,.18+i*.18]))
- p.spawn(0,.2)
- for(let i=0;i<10;i++)p.update(.082,0,1,0,false,false)
- assert.ok(Math.abs(p.hero.y-1.8)<.001)
- for(let i=0;i<10;i++)p.update(.082,0,-1,0,false,false)
- assert.equal(p.hero.y,.048)
+ for(const running of [false,true]){
+  p.spawn(0,.2)
+  // Travel one tread per update, at either speed. The top ends at z = -3.2.
+  const dt=.32/(running?pace.run:pace.walk)
+  for(let i=0;i<10;i++){
+   p.update(dt,0,1,0,running,false)
+   assert.ok(Math.abs(p.hero.y-(i+1)*.18)<.001)
+  }
+  for(let i=0;i<10;i++)p.update(dt,0,-1,0,running,false)
+  assert.equal(p.hero.y,.048)
+ }
 })
-

@@ -1,4 +1,4 @@
-import {walker} from './walker.js'
+import {walker,pace} from './walker.js'
 import {H,site,windBox,clamp,surfaces,sweep,launchPoint,launch,stepPlane,predictThrow,catchBoxes,sampleWind,freshStory,advance} from './flight.js'
 import {scenery} from './september.js'
 import {fieldGuide,soundscape} from './guide.js'
@@ -11,7 +11,7 @@ const inside=(x,z)=>x>=-69.6&&x<64&&z>=-147&&z<=164&&!(z>30&&x< -32)&&!(z< -92&&
 export function startStory(g){
  const {world,T,cam,r,walls,cast}=g,canvas=r.domElement
  const V=(...a)=>new T.Vector3(...a)
- const boxes=surfaces(walls),user=walker(walls,{speed:2.3,run:5.2,inside}),h=user.hero
+ const boxes=surfaces(walls),user=walker(walls,{inside}),h=user.hero
  const root=new T.Group();world.add(root)
  const art=scenery(g,root),{plane}=art
  const clock=()=>performance.now()
@@ -26,6 +26,7 @@ export function startStory(g){
  const persist=()=>{try{localStorage.setItem(key,JSON.stringify(s))}catch{saved=false}}
  const sound=soundscape(()=>s.prefs)
  let flight=null,accum=0,launchTime=0,sharp=false,duck=false,aim=false,charging=false,charge=0,observing=false
+ let runLock=false,sprint=0,velocity=0
  let t=0,last=clock(),step=0,vx=0,vz=0,lastStep=0,gold=stage()>=3?1:0
  let yaw=0,pitch=0,distance=3.2,shoulder=1,heading=0,freeLook=null
  let panel='',frozen=false,lastCast=null,photo=null,review=null,captured=null,dropTime=0,throwAt=-10,catchAt=-10
@@ -38,11 +39,11 @@ export function startStory(g){
  const groupView=(o)=>{cam.rotation.set(o.pitch,-o.yaw,0,'YXZ')}
  function hint(str,n=3){guide.tell(str);sinceTip=t+n}
  function clear(){
-  keys.clear();vx=vz=0;charging=aim=observing=false;charge=0;freeLook=null;user.stop()
+  keys.clear();vx=vz=velocity=sprint=0;charging=aim=observing=false;charge=0;freeLook=null;user.stop()
  }
  function spawn(id){
   const p=site[id];user.spawn(p.x,p.z,p.y)
-  yaw=p.yaw;pitch=p.pitch;heading=PI-yaw;distance=3.2;duck=false;clear()
+  yaw=p.yaw;pitch=p.pitch;heading=PI-yaw;runLock=false;distance=3.2;duck=false;clear()
  }
  function open(name){
   panel=name;clear()
@@ -195,13 +196,13 @@ export function startStory(g){
  }
  function setupPhoto(){
   flight=null;clear()
-  photo={yaw:-PI/2,pitch:-.039,time:null,auto:false}
+  photo={yaw:-PI/2,pitch:-.069,time:null,auto:false}
   review=null;open('');hint('拖动取景，按空格启动快门。',4)
  }
  function startTimer(auto=false){
   if(!photo||photo.time!==null)return
   clear();photo.auto=auto
-  if(auto){photo.yaw=-PI/2;photo.pitch=-.039;user.spawn(site.pair.x,site.pair.z);heading=PI/2}
+  if(auto){photo.yaw=-PI/2;photo.pitch=-.069;user.spawn(site.pair.x,site.pair.z);heading=PI/2}
   photo.time=auto?.8:s.prefs.noClock?Infinity:8
   sinceTip=0;sound.cue('tick')
  }
@@ -284,12 +285,16 @@ export function startStory(g){
   }
   pilot.visible=distance>.57||origin.y!==h.eye-.14
   cast.pilot.head.visible=distance>1.05
-  groupView(view);cam.fov+=((close?43:52)-cam.fov)*(1-exp(-dt*16))
+  groupView(view);cam.fov+=((close?43:s.prefs.still?52:52+sprint*4)-cam.fov)*(1-exp(-dt*12))
  }
  function actorFrame(dt,moving){
   const visualY=h.eye-(h.crouch?.94:1.62)
   pilot.position.set(h.x,Math.max(h.y-.24,visualY)+(near(site.launch,10)&&Math.abs(h.z+34)<1.21?.063:0),h.z)
   pilot.rotation.y=heading
+  if(stage()>=3&&!arrived&&now(site.friend)>8){
+   const screen=position(site.friend).project(cam)
+   if(h.y<4.2||screen.z>1||Math.abs(screen.x)>1.15)arrived=true
+  }
   if(stage()<3||!arrived){
    friend.position.set(-6,7.48,-20.24);friend.rotation.y=PI
    if(h.y>7&&Math.abs(h.z+19.6)<2)friend.rotation.y=h.x>-6?PI/2:-PI/2
@@ -297,10 +302,6 @@ export function startStory(g){
    friend.position.set(-5.8,.116,-34.63);friend.rotation.y=PI/2
   }
   friend.visible=true
-  if(stage()>=3&&!arrived&&now(site.friend)>8){
-   const screen=position(site.friend).project(cam)
-   if(h.y<4.2||screen.z>1||Math.abs(screen.x)>1.15)arrived=true
-  }
   const u=t-throwAt
   const showFlight=flight||stage()===0
   plane.visible=!!showFlight
@@ -320,7 +321,7 @@ export function startStory(g){
    art.line(preview.points)
   }else art.line([])
   art.update(s.prefs.still?t*.28:t,gold,s,charge,{
-   moving,step,duck:h.crouch,phase:stage(),sharp,photo:!!photo,
+   moving,step,sprint,air:!h.grounded,duck:h.crouch,phase:stage(),sharp,photo:!!photo,
    held:stage()>0&&!flight&&u>.21,aiming:aim||charging,releasing:u<.36?1-u/.36:0,
    releasePoint:launchPoint(inputs()),pitch,observe:observing?1:0,wave:stage()<2,catching:t-catchAt<1.17
   })
@@ -328,7 +329,7 @@ export function startStory(g){
  function frameScene(dt,moving){
   if(debugMode&&debug.helpers)debug.helpers.visible=debug.visible&&!photo
   if(photo){
-   cam.position.set(.65,1.39,-34);cam.fov=44;groupView(photo)
+   cam.position.set(.65,1.39,-34);cam.fov=clamp(31/Math.min(1,cam.aspect),31,60);groupView(photo)
    pilot.visible=cast.pilot.head.visible=now(site.tripod)>1.33
   }else followCamera(dt)
   cam.near=.045;cam.updateProjectionMatrix();cam.updateMatrixWorld()
@@ -351,19 +352,24 @@ export function startStory(g){
   const held=(a,b)=>+(keys.has(a)||keys.has(b))
   let right=held('KeyD','ArrowRight')-held('KeyA','ArrowLeft')
   let forward=held('KeyW','ArrowUp')-held('KeyS','ArrowDown')
-  const axis=Math.max(1,hypot(right,forward)),running=held('ShiftLeft','ShiftRight')
-  const speed=(running?5.2:2.3)*(h.crouch?.65:1)
+  const axis=Math.max(1,hypot(right,forward)),boost=held('ShiftLeft','ShiftRight')
+  const running=boost||runLock&&!photo
+  const speed=h.crouch||duck?pace.duck:photo?(boost?5.2:pace.frame):running?pace.run:pace.walk
   if(photo?.time===null||photo?.auto)right=forward=0
-  const smooth=1-exp(-dt*19)
+  const smooth=1-exp(-dt*(photo?19:right||forward?18:24))
   vx+=(right*speed/axis-vx)*smooth;vz+=(forward*speed/axis-vz)*smooth
   const dir=photo?photo.yaw:yaw
   const oldX=h.x,oldZ=h.z
-  const rate=h.crouch?1.8:5.2
+  const rate=h.crouch||duck?pace.duck:pace.run
   user.update(dt,vx/rate,vz/rate,dir,true,duck)
   const moved=hypot(h.x-oldX,h.z-oldZ)
-  const motion=clamp(moved/Math.max(dt,.0001)/4,0,1)
-  step+=moved*4.43
-  if(step-lastStep>PI){sound.cue('foot',h.y>1);lastStep=step}
+  velocity=moved/Math.max(dt,.0001)
+  const motion=clamp(velocity/pace.walk,0,1)
+  sprint+=(clamp((velocity-pace.walk)/(pace.run-pace.walk),0,1)-sprint)*(1-exp(-dt*14))
+  // Distance drives the gait. A longer stride at speed avoids double-time leg swings.
+  const stride=h.crouch?.66:.71+.55*motion+.56*sprint
+  step+=moved*PI/stride
+  if(step-lastStep>PI){if(h.grounded)sound.cue('foot',h.y>1);lastStep=step}
   let turn=heading
   if(photo)turn=motion>.1?PI-dir-atan2(vx,vz):PI-photo.yaw+PI
   else if(aim||charging||t-throwAt<.32)turn=PI-yaw
@@ -381,7 +387,7 @@ export function startStory(g){
   frameScene(dt,motion)
   const framing=photo&&validPair()
   sound.update(t,h,yaw,sampleWind([h.x,h.y+1,h.z],t,!!s.windows.length))
-  guide.update({stage:stage(),photo,framing,s,h,cam,T,aim:aim||charging,sharp,charge,flight,target,here,prompt,t,observing,sinceTip,debug:debugMode&&debug.visible,lastResult,distance,frame,history})
+  guide.update({stage:stage(),photo,framing,s,h,cam,T,runLock,sprint,aim:aim||charging,sharp,charge,flight,target,here,prompt,t,observing,sinceTip,debug:debugMode&&debug.visible,lastResult,distance,frame,history})
   if(photo&&photo.time===0)snap()
  }
  function keydown(e){
@@ -408,6 +414,7 @@ export function startStory(g){
    if(k==='KeyE')interact()
    if(k==='Space')user.jump()
    if(k==='KeyC')duck=!duck
+   if(k==='KeyX'){runLock=!runLock;hint(runLock?'常跑开启　·　按 X 恢复行走':'常跑关闭　·　按住 Shift 奔跑',2)}
    if(k==='KeyQ'&&!flight){if(stage()>=2){sharp=!sharp;sound.cue('paper')}else hint('把飞机送到三楼，就能折尖翼。')}
    if(k==='KeyR')recall()
    if(k==='KeyT')face()
@@ -512,7 +519,7 @@ export function startStory(g){
   }
   if(debugMode)Object.assign(window,{wing:Object.assign(api,{
    h,site,boxes,cam,r,world,guide,staticShots,cast,art,walls,
-   read:()=>({h:{...h},yaw,pitch,t,stage:stage(),safe:s.safe,prefs:s.prefs,events:s.events,misses:s.misses,here,prompt,flight,lastResult,distance,assisted:s.assisted,photo,panel,target,frame,heading,lastCast,gold,history,ok:photo&&validPair()}),
+   read:()=>({h:{...h},yaw,pitch,t,stage:stage(),safe:s.safe,prefs:s.prefs,events:s.events,misses:s.misses,here,prompt,flight,runLock,sprint,velocity,lastResult,distance,assisted:s.assisted,photo,panel,target,frame,heading,lastCast,gold,history,ok:photo&&validPair()}),
    freeze(v=true){frozen=v;last=clock()},
    spawn,execute,context,face,interact,simulate,draw,turn,keys,open,
    rotate(y,p){yaw=y;pitch=p},

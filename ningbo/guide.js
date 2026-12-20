@@ -9,7 +9,7 @@ const first='这次拍照，记得把拍照的人也拍进去。'
 const finalLine='以前的合影里总少一个人。今天齐了。'
 const picture=sketch+'<p>从三楼往下看，杉树旁是通向门架的石板路。到路的东头架相机，镜头朝西，沿石板路跑回粉笔脚印。</p>'
 const hints=['进门捡起纸飞机','让三楼的同学接住飞机','上三楼找红布','回到石板路东头','站进两个人的合影','合影留念 · 自由试飞']
-const controls='<p><b>WASD</b> 行走　<b>Shift</b> 跑　<b>空格</b> 跳　<b>C</b> 蹲　<b>E</b> 互动<br><b>F</b> 锁定鼠标　中键拖动转向　<b>T</b> 朝向路标　<b>Z</b> 换肩<br>右键或 <b>I</b> 瞄准，按住左键或 <b>J</b> 蓄力，松开投掷<br><b>B</b> 观察风　<b>R</b> 召回　<b>Q</b> 折纸　<b>V</b> 跟机　<b>Tab</b> 纸条</p>'
+const controls='<p><b>WASD</b> 行走　<b>Shift</b> 奔跑　<b>X</b> 常跑　<b>空格</b> 跳　<b>C</b> 蹲　<b>E</b> 互动<br><b>F</b> 锁定鼠标　中键拖动转向　<b>T</b> 朝向路标　<b>Z</b> 换肩<br>右键或 <b>I</b> 瞄准，按住左键或 <b>J</b> 蓄力，松开投掷<br><b>B</b> 观察风　<b>R</b> 召回　<b>Q</b> 折纸　<b>V</b> 跟机　<b>Tab</b> 纸条</p>'
 export function fieldGuide(run){
  const div=document.createElement('div')
  div.id='chapter'
@@ -81,14 +81,14 @@ export function fieldGuide(run){
     const key=timer===null?'拖动构图 · 空格启动快门':framing?'已入画　'+(timer===Infinity?'按空格拍照':'看镜头！'):'按 W 远离相机，A / D 左右移动'
     write('#taking',key+'　 /　 X 自动站位')
    }
-   write('#goal',hints[stage])
+   write('#goal',hints[stage]+(a.runLock?' · 常跑':a.sprint>.45?' · 奔跑':''))
    const caption=h.x< -40&&t%1.34<.76?'〔远处 · 篮球落地〕':Math.abs(h.x+6)<4&&Math.abs(h.z+28)<7.3?'〔树叶沙沙向上〕':s.windows.length&&Math.abs(h.x+5)<3&&Math.abs(h.z+20)<3?'〔窗边 · 穿堂风〕':''
    show('#ambient',s.prefs.subtitles&&caption&&!photo)
    write('#ambient',caption)
    show('#speak',sinceTip>t)
    show('#sight',aim);$('#sight i').style.width=(100*charge)+'%'
    show('#use',!!here&&!aim);write('#use','E　'+prompt)
-   const msg=flight?'R 召回　·　按住 V 跟机':stage===0?'WASD 行走　·　F 锁定鼠标　·　T 看向路标':(sharp?'尖翼':'宽翼')+'　/　'+(aim?'长按左键蓄力，松开投出　·　Z 换肩':'右键瞄准　·　长按左键投出　·　T 看向目标')+(s.misses>=3?'　H 辅助'+(s.prefs.help?'开':'关'):'')
+   const msg=flight?'R 召回　·　按住 V 跟机':stage===0?'WASD 移动　·　Shift 奔跑　·　X 常跑　·　F 锁定鼠标　·　T 转向':(sharp?'尖翼':'宽翼')+'　/　'+(aim?'长按左键蓄力，松开投出　·　Z 换肩':'右键瞄准　·　长按左键投出　·　T 看向目标')+(s.misses>=3?'　H 辅助'+(s.prefs.help?'开':'关'):'')
    write('#walkHint',observing?'↑ 上升风 · 跟着落叶的方向看':msg)
    const el=$('#compass')
    el.hidden=!target||aim||!!photo
