@@ -1,0 +1,69 @@
+[
+  {
+    "releaseId": "10768",
+    "release": "World Imagery (Wayback 2018-01-31)",
+    "url": "https://metadata.maptiles.arcgis.com/arcgis/rest/services/World_Imagery_Metadata_2018_r01/MapServer/6/query?f=json&geometry=106.92865%2C27.71539&geometryType=esriGeometryPoint&inSR=4326&spatialRel=esriSpatialRelIntersects&outFields=*&returnGeometry=false",
+    "metadata": {
+      "OBJECTID": 264200,
+      "SRC_DATE": 20090604,
+      "SRC_RES": 0.6,
+      "SRC_ACC": 25.4,
+      "SAMP_RES": 0.6,
+      "SRC_DESC": "QB02",
+      "MinMapLevel": 14,
+      "MaxMapLevel": 17,
+      "NICE_NAME": "Vivid - China",
+      "DrawOrder": 80,
+      "SRC_DATE2": 1244073600000,
+      "NICE_DESC": "DigitalGlobe",
+      "Shape_Length": 189881.46840675862,
+      "Shape_Area": 820532262.894306
+    }
+  },
+  {
+    "releaseId": "10",
+    "release": "World Imagery (Wayback 2014-02-20)",
+    "url": "https://metadata.maptiles.arcgis.com/arcgis/rest/services/World_Imagery_Metadata_2014_r01/MapServer/6/query?f=json&geometry=106.92865%2C27.71539&geometryType=esriGeometryPoint&inSR=4326&spatialRel=esriSpatialRelIntersects&outFields=*&returnGeometry=false",
+    "metadata": {
+      "OBJECTID": 75799,
+      "SRC_DATE": 20100502,
+      "SRC_RES": 0.6000000238418579,
+      "SRC_ACC": 25.420000076293945,
+      "SAMP_RES": 0.6000000238418579,
+      "SRC_DESC": "QB02",
+      "MinMapLevel": 14,
+      "MaxMapLevel": 17,
+      "NICE_NAME": " ",
+      "DrawOrder": 80,
+      "SRC_DATE2": 1272758400000,
+      "NICE_DESC": "DigitalGlobe",
+      "Shape_Length": 77304.63553438162,
+      "Shape_Area": 374123267.61800146,
+      "CENTROID_X": 11900653.73157367,
+      "CENTROID_Y": 3214071.7416555937
+    }
+  },
+  {
+    "releaseId": "12718",
+    "release": "World Imagery (Wayback 2026-12-17)",
+    "url": "https://metadata.maptiles.arcgis.com/arcgis/rest/services/World_Imagery_Metadata_2026_r12/MapServer/6/query?f=json&geometry=106.92865%2C27.71539&geometryType=esriGeometryPoint&inSR=4326&spatialRel=esriSpatialRelIntersects&outFields=*&returnGeometry=false",
+    "metadata": {
+      "OBJECTID": 5221947,
+      "Shape_Length": 46546.18656543378,
+      "Shape_Area": 84838384,
+      "SRC_DATE": 20221022,
+      "SRC_RES": 0.31,
+      "SRC_ACC": 5,
+      "SAMP_RES": 0.6,
+      "SRC_DESC": "WV03",
+      "MinMapLevel": 12,
+      "MaxMapLevel": 18,
+      "NICE_NAME": "Vivid",
+      "DrawOrder": 80,
+      "SRC_DATE2": 1666396800000,
+      "NICE_DESC": "Vantor",
+      "BlockName": "Vivid_Standard_CN28_25Q4",
+      "ReleaseName": "Raster Basemaps 2026.R05"
+    }
+  }
+]

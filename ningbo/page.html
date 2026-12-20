@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>遵义航天中学 · 2006 ｜ 开学第一周 · 宁波路校园漫游</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;touch-action:none;user-select:none;color:#fff9ec;background:#243a39;font:14px "PingFang SC","Microsoft Yahei","Noto Sans CJK SC",sans-serif;--pad:clamp(18px,3vw,50px);--deep:#142c2be6;--gold:#ffdfa0}
+#scene,#veil,#load{position:fixed;inset:0;width:100%;height:100%}#scene{outline:none;cursor:grab}#scene:active{cursor:grabbing}#veil{pointer-events:none;background:linear-gradient(#0e202553,transparent 23%,transparent 75%,#0e222550),radial-gradient(ellipse at center,transparent 55%,#132d3221)}
+button{font:inherit;color:inherit;cursor:pointer;background:none;border:0;display:flex;align-items:center;justify-content:center;padding:0;gap:7px;white-space:nowrap;-webkit-tap-highlight-color:transparent}
+button:focus-visible{outline:3px solid #ffbe71}button:hover{background:#385351}button:active{transform:scale(.95)}svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+header{position:fixed;top:var(--pad);left:var(--pad);pointer-events:none;filter:drop-shadow(0 2px 6px #102d346b)}
+h1{font:700 clamp(27px,2.95vw,47px)/1.22 "Songti SC","Noto Serif CJK SC","SimSun",serif;margin:0;letter-spacing:.075em;display:flex;align-items:center;gap:13px}
+h1 b{color:#ffeccc;background:#a4412f;border:1px solid #ffdcadbd;outline:2px solid #a4412f;font:700 .47em Georgia;letter-spacing:.065em;border-radius:3px;transform:rotate(-5deg);padding:4px 6px}
+header div{font-size:13px;letter-spacing:.17em;margin-top:10px;display:flex;align-items:center;text-shadow:0 2px 5px #192b29}header div:before{content:"";width:26px;height:2px;background:var(--gold);margin-right:11px}
+aside{position:fixed;top:var(--pad);right:var(--pad);display:flex;gap:8px}
+aside button,nav,#clean,#info,#joy,#hint{border:1px solid #fff6dc47;background:var(--deep);box-shadow:0 5px 22px #13222235;backdrop-filter:blur(13px)}
+aside button,#clean{height:44px;min-width:44px;border-radius:27px}
+aside button:first-child{padding:0 17px;font-size:13px}aside button:first-child svg{color:var(--gold)}
+#clean{position:fixed;top:var(--pad);right:var(--pad);opacity:.5;display:none}
+nav{display:flex;bottom:max(28px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);position:fixed;padding:6px;border-radius:23px;gap:3px}
+nav button{flex-direction:column;width:84px;height:61px;border-radius:17px;font-size:13px;letter-spacing:.06em;gap:4px}
+nav button[aria-current=true]{background:#fff1d5;color:#1b3533;font-weight:700}nav svg{width:23px;height:23px}nav button:nth-child(7):not([aria-current=true]){color:var(--gold)}
+#info{position:fixed;bottom:40px;left:var(--pad);height:43px;border-radius:22px;padding:0 16px;font-size:13px}
+#hint{position:fixed;left:50%;bottom:116px;transform:translateX(-50%);padding:9px 17px;border-radius:17px;font-size:12px;letter-spacing:.04em;pointer-events:none;opacity:0;transition:opacity .3s;white-space:nowrap}
+#joy{position:fixed;left:25px;bottom:115px;border-radius:50%;width:106px;height:106px;display:none;place-items:center;background:#19353463;border:2px solid #fffb;touch-action:none}
+#joy i{width:41px;height:41px;border-radius:50%;background:#fff5dfcc}
+#mini{display:none;position:fixed;right:var(--pad);bottom:33px;width:118px;height:179px;border-radius:17px;box-shadow:0 6px 20px #0c1f2745;border:2px solid #fff9e8c9}
+.roam:not(.hide) #mini{display:block}
+#load{background:#192f30;display:grid;place-content:center;text-align:center;gap:16px;font:600 25px serif;letter-spacing:.16em;transition:opacity .35s;pointer-events:none}
+#load small{color:#e5d2ac;font:13px sans-serif}.fallback #load{height:auto;top:auto;font-size:14px;padding:14px;line-height:2}.fallback #scene{background:center / contain no-repeat url("STILL")}
+.fallback :is(nav,aside,#info),.hide :is(nav,aside,#info,header,#veil,#hint){display:none}.hide #clean{display:flex}
+dialog{color:#233734;background:#fffbef;border:0;border-radius:21px;width:min(500px,94vw);max-height:85dvh;padding:24px 26px;line-height:1.8;touch-action:pan-y;overscroll-behavior:contain;user-select:text}
+dialog::backdrop{background:#0a202586;backdrop-filter:blur(5px)}dialog h2{font:700 25px "Noto Serif CJK SC",serif;margin:0}dialog h3{font-size:16px;margin:21px 0 5px}dialog p{margin:6px 0 11px}dialog a{color:#136a60;text-underline-offset:3px}
+dialog #close{position:absolute;top:17px;right:18px;width:36px;height:36px;border-radius:50%;background:#eceadc}
+.actions{display:flex;gap:6px;margin:14px 0;flex-wrap:wrap}.actions button{flex:auto;background:#264743;color:#fff7e2;padding:8px 12px;border-radius:12px;font-size:13px}.actions button:hover,.actions button.on{background:#af5039}
+#sat{width:100%;aspect-ratio:2/3;max-width:36vh;margin:auto;background:#172d2d;border-radius:12px;display:none}#status{font-size:12px;color:#655c48;line-height:1.6}
+@media(pointer:coarse){.walking #joy{display:grid}}
+@media(max-width:1100px){#mini{bottom:175px;width:95px;height:144px}#info{left:auto;right:var(--pad);bottom:120px}nav button{width:70px}}
+@media(max-width:740px){nav{width:calc(100% - 20px);padding:4px;gap:0;bottom:max(14px,env(safe-area-inset-bottom));border-radius:19px;justify-content:space-evenly}nav button{width:12.5%;height:55px;border-radius:15px;font-size:clamp(9px,2.8vw,11px);letter-spacing:0}nav svg{width:19px;height:19px}
+header{top:21px}h1{font-size:24px;gap:8px}header div{font-size:10px;letter-spacing:.11em;margin-top:6px}
+aside{flex-direction:column;top:20px;gap:6px}aside button,aside button:first-child,#clean{height:37px;min-width:37px;padding:0}aside span{display:none}
+#info{bottom:95px;height:36px;font-size:11px;padding:0 10px}#info svg{width:16px}#hint{bottom:145px;font-size:11px;white-space:normal;text-align:center;width:max-content;max-width:75vw}#joy{bottom:97px;left:16px;width:91px;height:91px}
+.walking #hint{top:95px;bottom:auto}dialog{padding:21px} }
+@media(max-height:500px){#mini{height:131px;width:86px;bottom:68px}aside{flex-direction:row}header div{display:none}nav{width:64%;bottom:9px}nav button{height:44px;gap:1px;font-size:11px}#info{bottom:16px;right:12px}#joy{bottom:32px}#hint{bottom:74px}}
+
+#actions,#aim,#stance{display:none;position:fixed}
+.locked #aim{display:block;top:50%;left:50%;width:4px;height:4px;border-radius:50%;background:#fff9e2;box-shadow:0 0 3px #132722;transform:translate(-50%,-50%);pointer-events:none}
+.locked :is(nav,aside,#info,header,#clean){display:none}
+.locked #hint{bottom:36px}
+.low.walking:not(.hide) #stance{display:block;bottom:118px;left:var(--pad);background:#172d2dbf;padding:6px 16px;border-radius:22px;font-size:12px}
+#gain{accent-color:#295753;width:100%}
+#sensitivity{float:right}
+@media(pointer:coarse){
+ .walking #actions{display:flex;bottom:106px;right:17px;gap:12px;align-items:flex-end;touch-action:none}
+ #actions button{width:55px;height:55px;background:#112c2ccb;border:1px solid #ffffffaf;border-radius:50%;flex-direction:column;font-size:11px;gap:2px}
+ #actions button:active,#actions button[aria-pressed=true]{background:#f7d49c;color:#183635}
+ #actions #jump{margin-bottom:22px;width:62px;height:62px}
+ .walking #mini{display:none}
+ .walking #info{left:16px;right:auto;top:99px;bottom:auto}
+ .low.walking:not(.hide) #stance{display:none}
+ .walking #hint{top:151px;bottom:auto}
+}
+@media(pointer:coarse) and (max-height:500px){
+ .walking #info{top:65px}.walking #actions{bottom:35px}
+ .walking #hint{top:auto;bottom:80px}
+}
+#keys{display:none;position:fixed;bottom:117px;left:50%;transform:translateX(-50%);align-items:center;gap:9px;color:#fff8e7;background:#112725d9;box-shadow:0 2px 12px #0a232631;border:1px solid #fff4ce50;border-radius:18px;white-space:nowrap;font-size:12px;padding:8px 16px;pointer-events:none}
+.intro:not(.hide) #keys{display:flex}
+#keys kbd{padding:2px 6px;border-radius:5px;background:#ffffff1a;border:1px solid #fff5d759;font:600 12px system-ui;color:#ffdfa0}
+@media(max-width:720px),(max-height:500px){.intro:not(.hide) #keys{display:none}}
+/*GAME*/
+</style></head>
+<body>
+<canvas id="scene" aria-label="宁波路校区三维场景"></canvas><div id="veil"></div>
+<header><h1>遵义航天中学<b>2006</b></h1><div>贵州 · 遵义　 /　宁波路 176 号</div></header>
+<div id="tray"><button id="life"></button><button id="places"><kbd>M</kbd> 地点</button></div>
+<button id="interact" hidden></button><aside></aside><nav aria-label="校园地点"></nav><button id="info"></button><button id="clean" aria-label="显示界面"></button><canvas id="mini" width="236" height="358" aria-label="当前位置，上北下南"></canvas><div id="joy"><i></i></div><div id="actions"><button id="duck" aria-pressed="false"><svg viewBox="0 0 24 24"><circle cx="16" cy="4" r="2.3"/><path d="m5 14 7-6 4 4h5m-9-4-3 6 7 1-4 6H4"/></svg>蹲下</button><button id="jump"><svg viewBox="0 0 24 24"><path d="M12 17V3m-7 7 7-7 7 7M4 21h16"/></svg>跳跃</button></div><i id="aim"></i><span id="stance">蹲姿</span><div id="keys">点击锁定鼠标　<kbd>WASD</kbd>移动 <kbd>Shift</kbd>跑步 <kbd>空格</kbd>跳跃 <kbd>C</kbd>蹲下</div><div id="hint" role="status"></div>
+<dialog><button id="close" aria-label="关闭"></button><h2>宁波路的航中</h2>
+<div class="actions"><button id="save">保存画面</button><button id="full">全屏切换</button><button id="map">正北俯视</button></div>
+<h3>怎样漫游</h3>
+<p>从宁波路校门出发。点击画面或按 F 锁定鼠标，移动鼠标转头，Esc 释放。无法锁定时可拖动。WASD 或方向键移动，按住 Shift 跑步，空格跳跃。C 切换蹲姿，按住 Ctrl 也能蹲下。</p>
+<p>手机左手推摇杆，推到底跑步，右手滑动转向。用右下角按钮跳跃和蹲下。</p>
+<label for="gain">转向灵敏度 <output id="sensitivity">100%</output></label><input id="gain" type="range" min="30" max="240" step="5" value="100">
+<p>1–8 切换原有地点，9 到屋顶羽毛球场，0 到食堂，H 隐藏界面。鸟瞰时拖动旋转，滚轮或双指缩放，右键或双指平移。漫游小地图上北下南。进内院后，面向三号楼，左侧楼梯通往二、三层外廊。</p>
+<h3>校园生活</h3>
+<p>按 G 开始一周的养成游戏。M 选地点，在镜子、教室、屋顶、门卫、食堂或同学身边按 E 互动。手机点对应按钮。也可直接自由漫游。教室里能开关吊扇和电视，屋顶等白线进入绿格后按空格或点挥拍。游戏按浏览器自动存档。课间或锁定鼠标时，按 G 打开手账即可暂停走动。</p>
+<p>进门向两侧转是南北支路。绕过仪容镜，直穿校名下方的大堂，再左转进北梯或右转进南梯，折返上两层，走外廊到球场。食堂在操场南边，入口朝北，进门左边打饭，右边坐。小卖部在入口西侧，开水处在东边。</p>
+<h3>卫星图对照</h3>
+<p>选择拍摄日期，联网查看同一片街区。上北下南，宁波路在左，注意球场东北侧的变化。</p>
+<div class="actions" id="dates"><button>2009.06</button><button>2010.05</button><button>2022.10</button></div>
+<canvas id="sat" width="512" height="768"></canvas><p id="status">Esri World Imagery Wayback · DigitalGlobe / Vantor</p>
+<h3>哪些地方有依据</h3>
+<p>本场景复原约 2006 年的宁波路校区。<a href="https://edu.cnr.cn/voe2012/xuexiao/201203/t20120331_509366393.html">中国广播网 2012 年学校简介</a>记载了门牌、校训、“航中之春”艺术节和“爱校杯”演讲比赛。<a href="https://www.gzdyw.com/page52?article_id=330">校史资料</a>记载初中部于 2005 年迁往广州路，2008 年学校分拆，高中部在 2014 年迁入新校区。</p>
+<p>以 2009 和 2010 年影像估读西门、教学楼群、硬地球场、斜向树带与南侧折角楼群。参考今贵州航天工业学校的
+<a href="https://www.gzzzcc.com/zhixiao/gzhtgyxx/huanjing-904.html">校门</a>、
+<a href="https://www.gzzzcc.com/zhixiao/gzhtgyxx/huanjing-315.html">内院</a>和
+<a href="https://www.gzzzcc.com/zhixiao/gzhtgyxx/huanjing-313.html">操场</a>照片补充立面。</p>
+<p><a href="https://bkso.baidu.com/item/遵义航天工业学校/6101996?fromModule=lemma_inlink">校门旧照及内院照</a>可见粉色连廊、浅色方砖门架和院中小径。<a href="https://www.gzzzcc.com/zhixiao/gzhtgyxx/zsjz-260.html">2024 年招生简章</a>补充了球场侧楼群和墙裙的配色参考。</p>
+<h3>仍待校友指认</h3>
+<p>入口花盆、镜子、双梯、屋顶球场、食堂、开水处、主席台和教室小物参考校友回忆。高三（2）班三位同学的姓名、职务和爱好来自校友，人物造型、对话与剧情为创作。尚未核实 2006 年原图。楼高、楼号、门窗、题字、色彩、植被、场线和通道均有推测。街区和远山为示意，校内大地形按平地处理。南侧教学楼开放高一（2）班、高二（3）班、高三（5）班各一间，分别在一、二、三层。双跑楼梯、可通行的上层路线和室内尺寸为推想。</p>
+</dialog><dialog id="book" aria-label="航中手账"><div class="bar"><div id="topline"></div><button type="button" aria-label="关闭手账" id="exitBook" data-do="close">×</button></div><div id="sections"></div><div id="result" hidden role="status"></div><section id="paper"></section></dialog>
+<div id="load">遵义航天中学<small>正在载入宁波路校区</small></div>
+<!--LICENSE--><script>/*APP*/</script></body></html>

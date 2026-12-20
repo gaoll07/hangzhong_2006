@@ -1,0 +1,10 @@
+# 本地参考文件与早期原型
+/Campus2001*.html
+/index.html
+/preview.png
+
+# 构建和展示产物
+/Zunyi2006.html
+/Zunyi2006-*.jpg
+/Zunyi2006-*.zip
+.DS_Store
