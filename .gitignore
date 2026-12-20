@@ -3,10 +3,8 @@
 /index.html
 /preview.png
 
-# 构建和展示产物
-/Zunyi2006.html
+# 本地展示和测试产物
 /Zunyi2006-*.jpg
 /Zunyi2006-*.zip
 .DS_Store
-/PaperFlight.html
 /qa-output/
