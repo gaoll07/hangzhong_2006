@@ -2,7 +2,10 @@ import assert from 'node:assert/strict'
 import {join} from 'node:path'
 export async function regression(p,mobile,out){
  if(mobile){
-  assert.equal(await p.locator('#storyLink').innerText(),'冒险需电脑')
+  await p.locator('[data-do=pause]').tap()
+  await p.locator('[data-do=roam]').tap()
+  await p.waitForFunction(()=>!window.wing&&document.querySelectorAll('nav button').length>=8)
+  await p.locator('#load').waitFor({state:'detached'})
   await p.locator('#duck').tap()
   await p.waitForFunction(()=>document.querySelector('#duck').getAttribute('aria-pressed')==='true')
   await p.locator('#duck').tap();await p.locator('#jump').tap()
@@ -10,7 +13,10 @@ export async function regression(p,mobile,out){
   assert.ok(await p.locator('#joy').isVisible())
   assert.ok(await p.locator('#mini').isVisible())
   await p.screenshot({path:join(out,'mobile.jpg')})
-  console.log('Touch roam, crouch, jump, nav and minimap OK');return
+  await p.locator('#storyLink').tap()
+  await p.waitForFunction(()=>!!window.wing)
+  assert.equal(await p.evaluate(()=>wing.read().stage),5)
+  console.log('Touch roam, crouch, jump, nav, minimap and return to completed adventure OK');return
  }
  const key=k=>p.keyboard.press(k)
  async function reload(){
@@ -19,6 +25,21 @@ export async function regression(p,mobile,out){
   await p.evaluate(()=>wing.freeze())
   return p.evaluate(()=>wing.read())
  }
+ for(const [buttons,speed] of [[[],4.2],[['Shift'],8.4],[['x'],8.4],[['x','x'],4.2],[['x','c'],1.8]]){
+  await p.evaluate(()=>wing.restore(0,'gate'))
+  for(const button of buttons)if(button==='Shift')await p.keyboard.down(button);else await key(button)
+  await p.keyboard.down('w')
+  const actual=await p.evaluate(()=>{
+   let movement
+   for(let j=0;j<60;j++)movement=wing.simulate(1/60)
+   wing.draw(.2,movement)
+   return wing.read().velocity
+  })
+  await p.keyboard.up('w')
+  await p.keyboard.up('Shift')
+  assert.ok(Math.abs(speed-actual)<.01,buttons+' '+actual)
+ }
+ console.log('Walking, holding Shift, X on/off and crouching OK')
  await p.evaluate(()=>wing.restore(1,'launch'))
  await key('t');await key('i');await key('j')
  assert.equal((await p.evaluate(()=>wing.read())).flight.status,'flying')

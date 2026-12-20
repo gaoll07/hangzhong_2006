@@ -79,11 +79,11 @@ test('30 throws and repeated event delivery issue only one unlock',()=>{
 })
 test('Two uninterrupted gate–gallery–gate circuits through campus collision', {skip:!walls},()=>{
  const route=JSON.parse(fs.readFileSync(new URL('../qa/route.json',import.meta.url)))
- const w=walker(walls,{speed:2.3,run:5.2}),h=w.hero
+ const w=walker(walls),h=w.hero
  w.spawn(site.gate.x,site.gate.z)
  for(let i=0;i<2;i++)for(const [name,path] of Object.entries(route)){
   for(const [x,z] of path){
-   for(let j=0;j<900&&Math.hypot(x-h.x,z-h.z)>.065;j++)w.update(H,0,1,Math.atan2(x-h.x,h.z-z),true,false)
+   for(let j=0;j<900&&Math.hypot(x-h.x,z-h.z)>.065;j++)w.update(H/2,0,1,Math.atan2(x-h.x,h.z-z),true,false)
    assert.ok(Math.hypot(x-h.x,z-h.z)<.066,name+' '+x+' '+z)
   }
   assert.ok(Math.abs(h.y-(['talk','stair'].includes(name)?7.48:.048))<.01)

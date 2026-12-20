@@ -9,3 +9,5 @@ if(existsSync('still.jpg'))html=html.replace('STILL','data:image/jpeg;base64,'+r
 write('../Zunyi2006.html',html)
 
 write('../PaperFlight.html',html.replace('data-entry="roam"','data-entry="story"').replace('开学第一周 · 宁波路校园漫游','最后一架纸飞机 · 三楼有人'))
+
+await import('./run/build.mjs')

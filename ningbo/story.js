@@ -1,7 +1,8 @@
-import {walker} from './walker.js'
+import {walker,pace} from './walker.js'
 import {H,site,windBox,clamp,surfaces,sweep,launchPoint,launch,stepPlane,predictThrow,catchBoxes,sampleWind,freshStory,advance} from './flight.js'
 import {scenery} from './september.js'
 import {fieldGuide,soundscape} from './guide.js'
+import {touchControls} from './mobile.js'
 
 const key='hangzhong.paper.1'
 const {PI,cos,sin,atan2,hypot,exp}=Math
@@ -11,7 +12,7 @@ const inside=(x,z)=>x>=-69.6&&x<64&&z>=-147&&z<=164&&!(z>30&&x< -32)&&!(z< -92&&
 export function startStory(g){
  const {world,T,cam,r,walls,cast}=g,canvas=r.domElement
  const V=(...a)=>new T.Vector3(...a)
- const boxes=surfaces(walls),user=walker(walls,{speed:2.3,run:5.2,inside}),h=user.hero
+ const boxes=surfaces(walls),user=walker(walls,{inside}),h=user.hero
  const root=new T.Group();world.add(root)
  const art=scenery(g,root),{plane}=art
  const clock=()=>performance.now()
@@ -26,23 +27,26 @@ export function startStory(g){
  const persist=()=>{try{localStorage.setItem(key,JSON.stringify(s))}catch{saved=false}}
  const sound=soundscape(()=>s.prefs)
  let flight=null,accum=0,launchTime=0,sharp=false,duck=false,aim=false,charging=false,charge=0,observing=false
+ let runLock=false,sprint=0,velocity=0
  let t=0,last=clock(),step=0,vx=0,vz=0,lastStep=0,gold=stage()>=3?1:0
  let yaw=0,pitch=0,distance=3.2,shoulder=1,heading=0,freeLook=null
  let panel='',frozen=false,lastCast=null,photo=null,review=null,captured=null,dropTime=0,throwAt=-10,catchAt=-10
  let here=null,prompt='',target=null,sinceTip=0,arrived=false,firstUpper=false,frame=0,history=[],lastResult=""
  const now=(p)=>hypot(h.x-p.x,h.z-p.z)
  const near=(p,r=p.r)=>now(p)<r&&Math.abs(p.y-h.y)<1.25
- const guide=fieldGuide(execute)
+ const guide=fieldGuide(execute,g.mobile)
+ const touch=g.mobile?touchControls(canvas,turn,touchAction,sound.unlock):null
  const staticShots={A:[-70,1.668,-36,1.57,.075],B:[-6,1.668,-35.5,PI,.37],C:[-6,9.1,-19.75,0,-.37],D:[1,9.1,-19.55,-PI/2,0]}
  const position=(p)=>V(p.x,p.y,p.z)
  const groupView=(o)=>{cam.rotation.set(o.pitch,-o.yaw,0,'YXZ')}
  function hint(str,n=3){guide.tell(str);sinceTip=t+n}
  function clear(){
-  keys.clear();vx=vz=0;charging=aim=observing=false;charge=0;freeLook=null;user.stop()
+  touch?.reset()
+  keys.clear();vx=vz=velocity=sprint=0;charging=aim=observing=false;charge=0;freeLook=null;user.stop()
  }
  function spawn(id){
   const p=site[id];user.spawn(p.x,p.z,p.y)
-  yaw=p.yaw;pitch=p.pitch;heading=PI-yaw;distance=3.2;duck=false;clear()
+  yaw=p.yaw;pitch=p.pitch;heading=PI-yaw;runLock=false;distance=3.2;duck=false;clear()
  }
  function open(name){
   panel=name;clear()
@@ -63,7 +67,7 @@ export function startStory(g){
  function caught(){
   if(setStage('caught')){
    catchAt=t;sound.cue('catch');flight=null;charging=false;aim=false
-   hint('啪！他接住了　·　红布系在三楼栏杆上。按 Q 可折尖翼。',6)
+   hint(touch?'接住了！上三楼找红布。已解锁「折翼」。':'啪！他接住了　·　红布系在三楼栏杆上。按 Q 可折尖翼。',6)
   }
  }
  function discuss(){
@@ -86,14 +90,14 @@ export function startStory(g){
    case 'window':s.windows=s.windows.length?[]:['sash'];persist();sound.cue('paper');hint(s.windows.length?'窗开了，穿堂风吹向院子。':'窗关上了。');break
    case 'look':face();break
    case 'retake':setupPhoto();break
-   default:hint('按 Tab 看纸条，按 T 看向下一处路标。')
+   default:hint(touch?'点「转向」看路标，点「纸条」读提示。':'按 Tab 看纸条，按 T 看向下一处路标。')
   }
  }
  function face(){
   const p=target
   if(stage()===1&&near(site.launch,2.1)){
    yaw=atan2(-6-h.x,h.z+21)
-   pitch=.45;hint('看着飘起的叶子　·　按住左键蓄力，松手投出')
+   pitch=.45;hint(touch?'按住「投掷」蓄力，过半后松手':'看着飘起的叶子　·　按住左键蓄力，松手投出')
   }else if(stage()===1&&near(site.short,1.85)){
    yaw=atan2(-6-h.x,h.z+19.93);pitch=.11
   }else if(p){
@@ -157,7 +161,7 @@ export function startStory(g){
  const inputs=()=>({x:h.x,y:h.y,z:h.z,duck:h.crouch,yaw,pitch,charge,sharp,time:t})
  function beginThrow(){
   if(!stage()){hint('先找到落在门口的纸飞机。');return}
-  if(flight){hint('按 R 召回纸飞机。');return}
+  if(flight){hint(touch?'点「召回」取回飞机。':'按 R 召回纸飞机。');return}
   charging=true;charge=0;launchTime=clock()
  }
  function releaseThrow(){
@@ -176,6 +180,7 @@ export function startStory(g){
  function miss(){
   if(stage()!==1)return
   s.misses++;persist()
+  if(touch){hint(s.misses<3?'点「召回」再试，留意向上飘的叶子。':'暂停里可开完整预测线，也能上楼递纸。',5);return}
   hint(s.misses===1?'同学指了指院里的落叶。按 R 召回。':s.misses===2?'“看，树叶往楼上跑！”　按 R 再试。':'按 H 开关完整航线，也能上楼当面递纸。',5)
  }
  function physics(dt){
@@ -195,13 +200,13 @@ export function startStory(g){
  }
  function setupPhoto(){
   flight=null;clear()
-  photo={yaw:-PI/2,pitch:-.039,time:null,auto:false}
-  review=null;open('');hint('拖动取景，按空格启动快门。',4)
+  photo={yaw:-PI/2,pitch:-.069,time:null,auto:false}
+  review=null;open('');hint(touch?'滑动取景，点「快门」开始。':'拖动取景，按空格启动快门。',4)
  }
  function startTimer(auto=false){
   if(!photo||photo.time!==null)return
   clear();photo.auto=auto
-  if(auto){photo.yaw=-PI/2;photo.pitch=-.039;user.spawn(site.pair.x,site.pair.z);heading=PI/2}
+  if(auto){photo.yaw=-PI/2;photo.pitch=-.069;user.spawn(site.pair.x,site.pair.z);heading=PI/2}
   photo.time=auto?.8:s.prefs.noClock?Infinity:8
   sinceTip=0;sound.cue('tick')
  }
@@ -284,12 +289,17 @@ export function startStory(g){
   }
   pilot.visible=distance>.57||origin.y!==h.eye-.14
   cast.pilot.head.visible=distance>1.05
-  groupView(view);cam.fov+=((close?43:52)-cam.fov)*(1-exp(-dt*16))
+  const wide=portraitFov()
+  groupView(view);cam.fov+=((close?43+wide:52+wide+(s.prefs.still?0:sprint*4))-cam.fov)*(1-exp(-dt*12))
  }
  function actorFrame(dt,moving){
   const visualY=h.eye-(h.crouch?.94:1.62)
   pilot.position.set(h.x,Math.max(h.y-.24,visualY)+(near(site.launch,10)&&Math.abs(h.z+34)<1.21?.063:0),h.z)
   pilot.rotation.y=heading
+  if(stage()>=3&&!arrived&&now(site.friend)>8){
+   const screen=position(site.friend).project(cam)
+   if(h.y<4.2||screen.z>1||Math.abs(screen.x)>1.15)arrived=true
+  }
   if(stage()<3||!arrived){
    friend.position.set(-6,7.48,-20.24);friend.rotation.y=PI
    if(h.y>7&&Math.abs(h.z+19.6)<2)friend.rotation.y=h.x>-6?PI/2:-PI/2
@@ -297,10 +307,6 @@ export function startStory(g){
    friend.position.set(-5.8,.116,-34.63);friend.rotation.y=PI/2
   }
   friend.visible=true
-  if(stage()>=3&&!arrived&&now(site.friend)>8){
-   const screen=position(site.friend).project(cam)
-   if(h.y<4.2||screen.z>1||Math.abs(screen.x)>1.15)arrived=true
-  }
   const u=t-throwAt
   const showFlight=flight||stage()===0
   plane.visible=!!showFlight
@@ -320,7 +326,7 @@ export function startStory(g){
    art.line(preview.points)
   }else art.line([])
   art.update(s.prefs.still?t*.28:t,gold,s,charge,{
-   moving,step,duck:h.crouch,phase:stage(),sharp,photo:!!photo,
+   moving,step,sprint,air:!h.grounded,duck:h.crouch,phase:stage(),sharp,photo:!!photo,
    held:stage()>0&&!flight&&u>.21,aiming:aim||charging,releasing:u<.36?1-u/.36:0,
    releasePoint:launchPoint(inputs()),pitch,observe:observing?1:0,wave:stage()<2,catching:t-catchAt<1.17
   })
@@ -328,7 +334,7 @@ export function startStory(g){
  function frameScene(dt,moving){
   if(debugMode&&debug.helpers)debug.helpers.visible=debug.visible&&!photo
   if(photo){
-   cam.position.set(.65,1.39,-34);cam.fov=44;groupView(photo)
+   cam.position.set(.65,1.39,-34);cam.fov=clamp(31/Math.min(1,cam.aspect),31,60);groupView(photo)
    pilot.visible=cast.pilot.head.visible=now(site.tripod)>1.33
   }else followCamera(dt)
   cam.near=.045;cam.updateProjectionMatrix();cam.updateMatrixWorld()
@@ -349,21 +355,26 @@ export function startStory(g){
   if(stage()>=3)gold=Math.min(1,gold+dt/10)
   if(charging)charge=clamp(charge+dt,0,1)
   const held=(a,b)=>+(keys.has(a)||keys.has(b))
-  let right=held('KeyD','ArrowRight')-held('KeyA','ArrowLeft')
-  let forward=held('KeyW','ArrowUp')-held('KeyS','ArrowDown')
-  const axis=Math.max(1,hypot(right,forward)),running=held('ShiftLeft','ShiftRight')
-  const speed=(running?5.2:2.3)*(h.crouch?.65:1)
+  let right=held('KeyD','ArrowRight')-held('KeyA','ArrowLeft')+(touch?.axis.x||0)
+  let forward=held('KeyW','ArrowUp')-held('KeyS','ArrowDown')+(touch?.axis.y||0)
+  const axis=Math.max(1,hypot(right,forward)),boost=held('ShiftLeft','ShiftRight')
+  const running=boost||!photo&&(runLock||touch?.axis.run)
+  const speed=h.crouch||duck?pace.duck:photo?(boost?5.2:pace.frame):running?pace.run:pace.walk
   if(photo?.time===null||photo?.auto)right=forward=0
-  const smooth=1-exp(-dt*19)
+  const smooth=1-exp(-dt*(photo?19:right||forward?18:24))
   vx+=(right*speed/axis-vx)*smooth;vz+=(forward*speed/axis-vz)*smooth
   const dir=photo?photo.yaw:yaw
   const oldX=h.x,oldZ=h.z
-  const rate=h.crouch?1.8:5.2
+  const rate=h.crouch||duck?pace.duck:pace.run
   user.update(dt,vx/rate,vz/rate,dir,true,duck)
   const moved=hypot(h.x-oldX,h.z-oldZ)
-  const motion=clamp(moved/Math.max(dt,.0001)/4,0,1)
-  step+=moved*4.43
-  if(step-lastStep>PI){sound.cue('foot',h.y>1);lastStep=step}
+  velocity=moved/Math.max(dt,.0001)
+  const motion=clamp(velocity/pace.walk,0,1)
+  sprint+=(clamp((velocity-pace.walk)/(pace.run-pace.walk),0,1)-sprint)*(1-exp(-dt*14))
+  // Distance drives the gait. A longer stride at speed avoids double-time leg swings.
+  const stride=h.crouch?.66:.71+.55*motion+.56*sprint
+  step+=moved*PI/stride
+  if(step-lastStep>PI){if(h.grounded)sound.cue('foot',h.y>1);lastStep=step}
   let turn=heading
   if(photo)turn=motion>.1?PI-dir-atan2(vx,vz):PI-photo.yaw+PI
   else if(aim||charging||t-throwAt<.32)turn=PI-yaw
@@ -381,8 +392,33 @@ export function startStory(g){
   frameScene(dt,motion)
   const framing=photo&&validPair()
   sound.update(t,h,yaw,sampleWind([h.x,h.y+1,h.z],t,!!s.windows.length))
-  guide.update({stage:stage(),photo,framing,s,h,cam,T,aim:aim||charging,sharp,charge,flight,target,here,prompt,t,observing,sinceTip,debug:debugMode&&debug.visible,lastResult,distance,frame,history})
+  const state={stage:stage(),photo,framing,s,h,cam,T,runLock,sprint,aim:aim||charging,charging,duck,sharp,charge,flight,target,here,prompt,t,observing,sinceTip,debug:debugMode&&debug.visible,lastResult,distance,frame,history}
+  guide.update(state)
+  touch?.update(state)
   if(photo&&photo.time===0)snap()
+ }
+ function touchAction(k,phase){
+  if(k==='wind'){observing=phase==='down';return}
+  if(k==='follow'){if(phase==='down')keys.add('KeyV');else keys.delete('KeyV');return}
+  if(k==='throw'&&phase!=='down'){
+   if(phase==='cancel'){charging=false;charge=0}
+   else if(!panel&&!photo)releaseThrow()
+   return
+  }
+  if(panel)return
+  if(photo){
+   if(k==='exit'){photo=null;open('pause')}
+   else if(k==='fire'||k==='auto')execute(k)
+   return
+  }
+  if(k==='jump')user.jump()
+  if(k==='duck')duck=!duck
+  if(k==='face'){context();face()}
+  if(k==='swap')shoulder*=-1
+  if(k==='aim')aim=!aim
+  if(k==='throw')beginThrow()
+  if(k==='recall')recall()
+  if(k==='fold'&&!flight&&stage()>=2){sharp=!sharp;sound.cue('paper');hint(sharp?'尖翼 · 更快，下沉也更快':'宽翼 · 滑翔更远',2)}
  }
  function keydown(e){
   if(e.metaKey||e.altKey)return
@@ -408,6 +444,7 @@ export function startStory(g){
    if(k==='KeyE')interact()
    if(k==='Space')user.jump()
    if(k==='KeyC')duck=!duck
+   if(k==='KeyX'){runLock=!runLock;hint(runLock?'常跑开启　·　按 X 恢复行走':'常跑关闭　·　按住 Shift 奔跑',2)}
    if(k==='KeyQ'&&!flight){if(stage()>=2){sharp=!sharp;sound.cue('paper')}else hint('把飞机送到三楼，就能折尖翼。')}
    if(k==='KeyR')recall()
    if(k==='KeyT')face()
@@ -442,7 +479,7 @@ export function startStory(g){
  })
  canvas.oncontextmenu=e=>e.preventDefault()
  canvas.onpointerdown=e=>{
-  if(panel)return
+  if(panel||e.pointerType!=='mouse')return
   sound.unlock()
   if(photo||e.button===1||e.button===2||e.button===0&&!stage()){
    freeLook=e.pointerId
@@ -451,7 +488,7 @@ export function startStory(g){
   }else if(e.button===0)beginThrow()
  }
  addEventListener('pointerup',e=>{
-  if(panel)return
+  if(panel||e.pointerType!=='mouse')return
   if(e.pointerId===freeLook)freeLook=null
   if(e.button===2)aim=false
   if(e.button===0&&!photo)releaseThrow()
@@ -467,10 +504,13 @@ export function startStory(g){
  const blur=()=>{if(!panel){open('pause')}}
  addEventListener('blur',blur)
  document.addEventListener('visibilitychange',()=>{if(document.hidden)blur()})
- canvas.onpointercancel=clear
+ canvas.onpointercancel=e=>{if(e.pointerType==='mouse')clear()}
+ function portraitFov(){return touch?clamp((1-cam.aspect)*26,0,15):0}
  function resize(){
+  touch?.reset()
   cam.aspect=innerWidth/innerHeight
-  r.setPixelRatio(Math.min(devicePixelRatio,s.prefs.low?.72:1.5,Math.sqrt((s.prefs.low?620000:2200000)/innerWidth/innerHeight)))
+  const pixels=s.prefs.low?620000:touch?950000:2200000
+  r.setPixelRatio(Math.min(devicePixelRatio,s.prefs.low?.72:touch?1.35:1.5,Math.sqrt(pixels/innerWidth/innerHeight)))
   r.setSize(innerWidth,innerHeight,false)
  }
  addEventListener('resize',resize)
@@ -512,7 +552,7 @@ export function startStory(g){
   }
   if(debugMode)Object.assign(window,{wing:Object.assign(api,{
    h,site,boxes,cam,r,world,guide,staticShots,cast,art,walls,
-   read:()=>({h:{...h},yaw,pitch,t,stage:stage(),safe:s.safe,prefs:s.prefs,events:s.events,misses:s.misses,here,prompt,flight,lastResult,distance,assisted:s.assisted,photo,panel,target,frame,heading,lastCast,gold,history,ok:photo&&validPair()}),
+   read:()=>({h:{...h},yaw,pitch,t,stage:stage(),safe:s.safe,prefs:s.prefs,events:s.events,misses:s.misses,here,prompt,flight,runLock,sprint,velocity,lastResult,distance,assisted:s.assisted,photo,panel,target,frame,heading,lastCast,gold,history,ok:photo&&validPair()}),
    freeze(v=true){frozen=v;last=clock()},
    spawn,execute,context,face,interact,simulate,draw,turn,keys,open,
    rotate(y,p){yaw=y;pitch=p},
@@ -526,7 +566,7 @@ export function startStory(g){
   return api
  }
  spawn(s.safe);context();resize();guide.prefs(s.prefs)
- art.landing.visible=false;cam.fov=52;draw(0,0)
+ art.landing.visible=false;cam.fov=52+portraitFov();draw(0,0)
  document.getElementById('load').remove()
  if(stage()===4&&near(site.tripod,2.5))setupPhoto()
  if(!stage())hint('雨刚停。门口那张纸，好像在动。',5)

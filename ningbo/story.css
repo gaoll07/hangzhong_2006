@@ -60,3 +60,98 @@
 @media(max-width:1080px){#ambient{bottom:14%}}
 @media(prefers-reduced-motion:no-preference){#chapter:not(.still) .print figure{animation:develop .6s ease-out}#chapter:not(.still) .print figcaption{animation:develop .55s .5s both}}
 @keyframes develop{from{opacity:.12;transform:translateY(6px) rotate(-1deg)}to{opacity:1;transform:none}}
+
+/* Touch controls share the scene, while the notebook scrolls independently. */
+#chapter.touch{
+ --l:max(14px,env(safe-area-inset-left));--r:max(14px,env(safe-area-inset-right));
+ --t:max(14px,env(safe-area-inset-top));--b:calc(max(14px,env(safe-area-inset-bottom)) + 9px);
+ --key:clamp(46px,13.5vw,56px);--gap:calc(var(--key) + 8px);
+ --disk:clamp(102px,30vw,126px);--row:calc(var(--b) + var(--disk) + 12px);
+ -webkit-touch-callout:none;-webkit-user-select:none
+}
+.touch #frameTitle{top:var(--t);left:var(--l);gap:8px}
+.touch #frameTitle svg{width:26px;height:26px}
+.touch #frameTitle small{font-size:10px;letter-spacing:.09em}
+.touch #frameTitle strong{font-size:22px}
+.touch #goal{font-size:13px;padding-top:5px;letter-spacing:.02em}
+.touch #corner{top:var(--t);right:var(--r);gap:6px}
+#chapter.touch #corner button{padding:0 12px;min-height:44px;border-radius:16px}
+.touch #compass{white-space:nowrap}
+.touch #walkHint,.touch #taking{width:max-content;max-width:94%;padding:8px 13px;letter-spacing:.02em;text-align:center}
+.touch #walkHint{bottom:calc(var(--row) + var(--key) + 12px)}
+#chapter.touch #use{bottom:calc(var(--row) + var(--key) + 12px);min-height:46px;border-radius:24px;padding:0 22px}
+.touch #speak{white-space:normal;bottom:auto;top:calc(var(--t) + 91px);width:max-content;max-width:96%;font-size:15px;line-height:1.5}
+.touch #ambient{left:var(--l);bottom:auto;top:calc(var(--t) + 151px)}
+#chapter.touch.large :is(#speak,#goal,#use){font-size:16px}
+#chapter.touch.large #walkHint{font-size:14px}
+.touch #viewfinder{inset:var(--t) var(--r) var(--b) var(--l)}
+.touch #timer{font-size:21px;top:8px}
+.touch #taking{bottom:auto;top:60px;white-space:normal}
+.touch #mat section{width:min(520px,calc(100vw - var(--l) - var(--r)));max-height:calc(100% - var(--t) - var(--b));overscroll-behavior:contain;padding:18px 20px;font-size:14px;line-height:1.65}
+.touch #mat{grid-template-rows:minmax(0,1fr)}
+.touch #mat section.print{width:min(760px,93vw)}
+.touch #mat h2{font-size:22px;margin:9px 0}
+.touch #mat blockquote,.touch #mat figcaption{font-size:18px;line-height:1.55}
+.touch #mat small{letter-spacing:.03em}
+.touch #mat label{min-height:40px}
+.touch #mat button{min-height:44px;padding:0 12px}
+.touch #mat .choices{margin-top:14px}
+.touch #mat .options{margin:6px 0}
+.touch #mat img{-webkit-touch-callout:default}
+#moveDisk,#touchPad button{
+ position:absolute;pointer-events:auto;touch-action:none;border-radius:50%;
+ background:#112f3c9c;border:1px solid #fff8dd91;color:#fffbe8;box-shadow:0 3px 10px #08293e36,inset 0 1px 2px #fff3;
+ display:flex;justify-content:center;align-items:center
+}
+#moveDisk{left:var(--l);bottom:var(--b);width:var(--disk);height:var(--disk);background:#1237456b;box-shadow:inset 0 0 0 6px #fffff212,0 3px 10px #08293e38}
+#moveDisk:before{content:"";width:11px;height:11px;border:solid #fffbdabb;border-width:3px 3px 0 0;transform:rotate(-45deg);position:absolute;top:11px}
+#moveDisk i{background:#fff9e3df;border:2px solid #fffbe3;border-radius:50%;width:40%;height:40%;box-shadow:0 2px 8px #0f202955}
+#moveDisk.fast,#moveDisk.fast i{border-color:#ffdb72;box-shadow:0 0 12px #ffcc67ac}
+#moveDisk.fast i{background:#ffe18f}
+#chapter #touchPad button{width:var(--key);height:var(--key);padding:0;gap:1px;flex-direction:column;font-size:11px;line-height:1.25;letter-spacing:.02em;right:var(--r);bottom:var(--b)}
+#touchPad button svg{width:20px;height:20px}
+#chapter #touchPad :is(button:active,button.lit){background:#ffe7a7;color:#173c4b}
+#chapter #touchPad [data-pad=jump]{bottom:calc(var(--b) + var(--gap))}
+#chapter #touchPad [data-pad=face]{right:calc(var(--r) + var(--gap))}
+#chapter #touchPad :is([data-pad=aim],[data-pad=follow]){right:calc(var(--r) + var(--gap)*2)}
+#chapter #touchPad :is([data-pad=throw],[data-pad=recall],[data-pad=fire]){
+ width:calc(var(--key) + 12px);height:calc(var(--key) + 12px);
+ bottom:calc(var(--b) + var(--gap));right:calc(var(--r) + var(--gap));
+ background:#ffe297;color:#153e4b;border:2px solid #fff5ca;font-size:12px
+}
+#chapter #touchPad :is([data-pad=throw],[data-pad=recall],[data-pad=fire]) svg{width:25px;height:25px}
+#chapter #touchPad .charging:before{content:"";position:absolute;inset:-6px;border-radius:50%;background:conic-gradient(#fff6b0 var(--charge),#152f3a59 0);-webkit-mask:radial-gradient(closest-side,transparent 88%,black 90%);mask:radial-gradient(closest-side,transparent 88%,black 90%)}
+#chapter #touchPad :is([data-pad=wind],[data-pad=swap],[data-pad=fold]){bottom:var(--row);right:auto;left:var(--l)}
+#chapter #touchPad :is([data-pad=swap],[data-pad=fold]){left:calc(var(--l) + var(--gap))}
+#chapter #touchPad [data-pad=exit]{top:var(--t);width:auto;padding:0 14px;border-radius:20px;flex-direction:row;height:44px}
+#chapter #touchPad [data-pad=auto]{width:auto;padding:0 14px;border-radius:24px;height:46px;flex-direction:row;gap:6px;font-size:13px}
+#chapter #touchPad [data-pad=fire]{right:calc(var(--r) + 20px)}
+@media(orientation:landscape){
+ #chapter.touch{--key:clamp(46px,13.5vh,56px);--disk:clamp(96px,30vh,122px);--l:max(24px,env(safe-area-inset-left));--r:max(24px,env(safe-area-inset-right))}
+ .touch #walkHint,#chapter.touch #use{bottom:var(--b)}
+ .touch #speak{top:var(--t);max-width:46%;font-size:14px}
+ .touch #ambient{left:50%;transform:translateX(-50%);top:auto;bottom:calc(var(--b) + 54px)}
+ .touch #mat section.print{width:min(740px,calc(100vw - var(--l) - var(--r)))}
+}
+@media(max-height:500px){
+ #chapter.touch{--t:max(9px,env(safe-area-inset-top));--b:max(14px,env(safe-area-inset-bottom))}
+ .touch #frameTitle small{display:none}
+ .touch #frameTitle strong{font-size:18px;line-height:1.35}
+ .touch #frameTitle svg{width:21px;height:21px}
+ .touch #frameTitle{gap:6px}
+ .touch #goal{font-size:12px;padding-top:3px}
+ .touch #mat section{padding:12px 18px}
+ .touch #mat img{max-height:42vh}
+ .touch #mat .choices{position:sticky;bottom:-12px;margin-top:8px;padding:8px 0 12px;background:#fffae9;border-top:1px solid #26486426}
+ .touch #mat .print .choices{position:static;padding:0;border:0}
+ .touch #mat .print small{display:none}
+ .touch #mat .print h2{margin:0 0 5px;font-size:17px}
+ .touch #mat figcaption{font-size:14px}
+ .touch #taking{top:4px;left:calc(50% + 28px)}
+ .touch #timer{top:4px;left:calc(50% - 101px);font-size:17px;padding:6px 11px}
+}
+@media(max-height:500px) and (max-width:700px){
+ #chapter.touch{--key:46px;--l:max(10px,env(safe-area-inset-left));--r:max(10px,env(safe-area-inset-right))}
+ .touch #speak{max-width:40%;font-size:12px}
+ .touch #walkHint{font-size:11px;padding:6px 9px}
+}

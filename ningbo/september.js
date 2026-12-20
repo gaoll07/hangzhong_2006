@@ -1,3 +1,4 @@
+import {gait} from './stride.js'
 import {site,sampleWind,clamp} from './flight.js'
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js'
 const {PI,sin,cos}=Math
@@ -219,29 +220,58 @@ export function scenery(g,group){
    o.position.set(-6.6+.5*i,.24+u*u*1.3,-33.5+1.63*u)
    o.rotation.x=t*5+i
   })
-  const {moving,step,duck,releasing,aiming,wave,catching}=motion
+  const {moving,step,duck,releasing,aiming,wave,catching,air,sprint}=motion
   for(const [j,rig] of [cast.pilot,cast.friend].entries()){
-   const {arms,legs,body,head,root}=rig
-   const stride=j?0:moving
-   const swing=sin(step)*stride
-   const down=!j&&duck
-   const toss=j?0:releasing
-   const raise=j?0:aiming?.86+charge*.39:0
-   head.parent.rotation.x=j&&wave?.32:0
-   body.parent.position.y=1+sin(t*2.8)*.009
-   body.parent.rotation.y=.09*swing+.2*toss
-   arms[0].parent.rotation.x=j?(wave?-2.53:catching?-1.75:-.13):-(.36+raise+toss*.59)-swing*.6
-   arms[0].parent.rotation.z=j&&wave?.29+.34*sin(t*6):j?-.12:.19
-   arms[1].parent.rotation.x=j?(catching?-1.74:-.13):.51*swing
-   legs[0].parent.rotation.x=-swing*.68
-   legs[1].parent.rotation.x=swing*.68
-   root.scale.y=down?.57:1
+   const {arms,hands,legs,knees,shoes,body,head,root}=rig
+   const stride=j?0:moving,run=j?0:sprint
+   const down=!j&&duck,leap=!j&&air
+   const toss=j?0:releasing,point=!j&&aiming
+   const {feet,sink}=gait(step,stride,run,down,leap)
+   const swing=feet[0].arm
+   const pose=motion.photo&&stride<.02
+   rig.blink.value=+(!prefs.still&&!motion.photo&&(t+1.36*j+.92)%(j?3.83:4.19)<.11)
+   const lean=j?(wave?.12:catching?.18:.014):down?.66:.047*stride+.19*run+.18*toss
+   body.parent.position.y=.945+sink+.004*sin(t*2.8+j)
+   body.parent.rotation.set(lean,.13*swing+.16*toss,-.034*swing)
+   head.parent.rotation.set(j&&wave?.22:point?-.69*motion.pitch:-lean*.7,
+    j?.1*sin(t*1.5):-.075*swing,pose?(j?.105:-.066):j?-.055:.027*swing)
+   for(let i=0;i<2;i++){
+    const sign=i?1:-1
+    const {knee,thigh,ankle,arm:armSwing}=feet[i]
+    const hip=legs[i].parent
+    hip.position.y=.91+sink
+    hip.rotation.set(thigh,0,sign*(.067-.044*stride))
+    knees[i].parent.rotation.x=knee
+    shoes[i].parent.rotation.set(ankle,.085*sign,0)
+    const arm=arms[i].parent,elbow=hands[i].parent
+    arm.rotation.set(j?-.085:.09+armSwing*(.55+.36*run)-.36*(+down),0,sign*(.105+.079*run))
+    elbow.rotation.set(j?-.16:-.25-stride*(.48+.73*run),0,0)
+    if(pose&&j&&i===0){
+     arm.rotation.set(-.63,0,-1.02)
+     elbow.rotation.set(-1.96,0,-.32)
+    }else if(j){
+     if(!i&&wave){
+      arm.rotation.set(-2.08,0,-.79)
+      elbow.rotation.set(-.91,0,.38+.41*sin(t*6))
+     }else if(catching){
+      arm.rotation.set(-1.36,0,sign*.19);elbow.rotation.set(-.34,0,0)
+     }else elbow.rotation.set(-.15,0,0)
+    }else if(!i){
+     if(point||toss){
+      arm.rotation.set(point?-1.21-charge*.2:-1.58*toss,0,-.06)
+      elbow.rotation.x=point?-.68:-toss*.39
+     }else if(motion.held&&!motion.photo){
+      arm.rotation.x-=.39
+      elbow.rotation.x-=.28
+     }
+    }
+   }
    shadows[j].position.copy(root.position);shadows[j].position.y+=.023
    shadows[j].visible=root.visible
   }
-  const arm=cast.pilot.arms[0]
-  arm.updateWorldMatrix(true,false)
-  folded.position.set(-.258,.885,.04).applyMatrix4(arm.matrixWorld)
+  const hand=cast.pilot.hands[0]
+  hand.updateWorldMatrix(true,false)
+  folded.position.set(-.258,.864,.07).applyMatrix4(hand.matrixWorld)
   if(aiming)folded.position.fromArray(motion.releasePoint)
   folded.rotation.set(-motion.pitch,cast.pilot.root.rotation.y,charge*.045*sin(29*t),'YXZ')
   folded.scale.set(motion.sharp?.53:.81,.86,motion.sharp?1.18:.86)

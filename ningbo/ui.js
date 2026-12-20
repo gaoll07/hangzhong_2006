@@ -125,11 +125,11 @@ function render(){
  mirror.visible=walk&&tx<-48.3&&tx>-65&&Math.abs(tz+36)<10;r.render(world,cam);dirty=false
 }
 function resize(){let wasNarrow=cam.aspect<.7;cam.aspect=innerWidth/innerHeight;if(walk&&wasNarrow!==(cam.aspect<.7))fov=spots[place][5]+(cam.aspect<.7?16:0);r.setPixelRatio(min(2,devicePixelRatio,Math.sqrt(3400000/(innerWidth*innerHeight))));r.setSize(innerWidth,innerHeight,false);if(!walk)reset();dirty=true}
-let keys=new Set(),ptr=new Map(),joyX=0,joyY=0,toggled=false,last=0,dragged=false
+let keys=new Set(),ptr=new Map(),joyX=0,joyY=0,toggled=false,runLock=false,last=0,dragged=false
 const locked=()=>document.pointerLockElement===canvas
 const coarse=matchMedia('(pointer:coarse)').matches
 const jumpBtn=$('#jump'),duckBtn=$('#duck'),gain=$('#gain')
-const keyboardTip='点击画面锁定鼠标　·　WASD 行走　·　空格跳跃　·　C 蹲下'
+const keyboardTip='点击画面锁定鼠标　·　WASD 行走　·　Shift 奔跑　·　X 常跑　·　空格跳跃　·　C 蹲下'
 function clear(){
  keys.clear();ptr.clear();joyX=joyY=0;$('#joy i').style.transform=''
  toggled=false;player.stop();last=performance.now()
@@ -168,7 +168,7 @@ function tick(now){
   const u=axis('KeyD','ArrowRight')-axis('KeyA','ArrowLeft')+joyX,v=axis('KeyW','ArrowUp')-axis('KeyS','ArrowDown')-joyY
   if(walk){
    const crouch=toggled||keys.has('ControlLeft')||keys.has('ControlRight')
-   const run=keys.has('ShiftLeft')||keys.has('ShiftRight')||joyY<-.94
+   const run=runLock||keys.has('ShiftLeft')||keys.has('ShiftRight')||Math.hypot(joyX,joyY)>.88
    const old=player.hero.crouch
    if(player.update(dt,u,v,yaw,run,crouch))dirty=true
    tx=player.hero.x;tz=player.hero.z;eye=player.hero.eye
@@ -209,6 +209,7 @@ addEventListener('keydown',e=>{
  if(!walk&&['KeyW','KeyA','KeyS','KeyD','Space','KeyC'].includes(k))go(1)
  if(k==='Space')player.jump()
  if(k==='KeyC')toggled=!toggled
+ if(k==='KeyX'&&walk){runLock=!runLock;note(runLock?'常跑开启 · 按 X 恢复行走':'常跑关闭 · 按住 Shift 奔跑')}
  keys.add(k)
 })
 addEventListener('keyup',e=>keys.delete(e.code))

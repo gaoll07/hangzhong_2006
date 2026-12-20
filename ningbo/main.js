@@ -4,21 +4,19 @@ import {school} from './school.js'
 import * as T from 'three'
 import {ui} from './ui.js'
 const $=s=>document.querySelector(s), canvas=$('#scene')
-const storyRequested=location.hash==='#story'||(document.body.dataset.entry==='story'&&location.hash!=='#roam')
-const touch=matchMedia('(pointer:coarse)').matches
-const story=storyRequested&&!touch
+const story=location.hash==='#story'||(document.body.dataset.entry==='story'&&location.hash!=='#roam')
+const mobile=matchMedia('(any-pointer:coarse)').matches||navigator.maxTouchPoints>0
 function switchMode(hash){location.hash=hash;location.reload()}
-$('#storyLink').onclick=()=>{if(touch)alert('第三人称冒险请用桌面浏览器和键鼠体验。手机可以继续漫游和学霸养成。');else switchMode('story')}
-if(touch&&storyRequested)$('#storyLink').textContent='冒险需电脑'
+$('#storyLink').onclick=()=>switchMode('story')
 if(story)document.body.classList.add('adventure')
 let r
-try{r=new T.WebGLRenderer({canvas,antialias:!story,preserveDrawingBuffer:true,powerPreference:"high-performance"})}
+try{r=new T.WebGLRenderer({canvas,antialias:true,preserveDrawingBuffer:true,powerPreference:"high-performance"})}
 catch(e){document.body.classList.add('fallback');$('#load').innerHTML='当前浏览器未启用 WebGL 2，正在显示校园鸟瞰图。请用支持硬件加速的浏览器漫游。';throw e}
 const world=new T.Scene(),cam=new T.PerspectiveCamera(46,1,.08,1900)
 const sky=new T.HemisphereLight(0xfffaff,0xe8d7c7,1.73),sun=new T.DirectionalLight(0xffefcc,2.1)
 world.add(sky,sun);r.shadowMap.enabled=true;r.shadowMap.type=T.PCFSoftShadowMap
 sun.castShadow=true
-const mobile=matchMedia('(pointer:coarse)').matches,S=story?2048:mobile?2048:4096
+const S=story&&mobile?1024:story||mobile?2048:4096
 sun.shadow.mapSize.set(S,S)
 Object.assign(sun.shadow.camera,{left:-190,right:190,top:184,bottom:-184,near:1,far:810})
 sun.shadow.normalBias=.075;sun.shadow.bias=-.00023;sun.shadow.camera.updateProjectionMatrix()
