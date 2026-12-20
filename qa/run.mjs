@@ -1,4 +1,4 @@
-// Optional desktop Playwright acceptance suite. No browser dependencies in the game.
+// Optional Playwright acceptance suite. No browser dependencies in the game.
 import {createRequire} from 'node:module'
 import {resolve,join} from 'node:path'
 import fs from 'node:fs'
@@ -6,6 +6,7 @@ import assert from 'node:assert/strict'
 import {playChapter} from './chapter.mjs'
 import {benchmark} from './bench.mjs'
 import {regression} from './switches.mjs'
+import {mobileChapter} from './mobile.mjs'
 
 const request=createRequire(import.meta.url)
 const {chromium}=request('playwright')
@@ -18,7 +19,8 @@ if(process.env.USE_SPARTICUZ){
 const out=resolve(process.env.RECORDS||'qa-output')
 fs.mkdirSync(out,{recursive:true})
 const write=(name,obj)=>fs.writeFileSync(join(out,name+'.json'),JSON.stringify(obj,null,2))
-const url=new URL('../PaperFlight.html?debug',import.meta.url).href
+const url=new URL(process.env.GAME_URL||'../PaperFlight.html',import.meta.url)
+url.searchParams.set('debug','')
 const modes=process.argv.slice(2)
 const errors=[]
  for(const mode of (modes.length?modes:['wind','short','early','hand','switches','mobile'])){
@@ -29,17 +31,18 @@ const errors=[]
   try{
    p.on('pageerror',e=>{console.error(e.message);errors.push(e.message)})
    const start=Date.now()
-   await p.goto(url)
+   await p.goto(url.href)
    await p.locator('#load').waitFor({state:'detached'})
    console.log(mode,'initial load',Date.now()-start,browser.version())
-   if(!mobile){
-    await p.waitForFunction(()=>!!window.wing)
-    await p.evaluate(()=>wing.freeze())
-    write('walls',await p.evaluate(()=>wing.walls))
-   }
+   await p.waitForFunction(()=>!!window.wing)
+   await p.evaluate(()=>wing.freeze())
+   if(!mobile)write('walls',await p.evaluate(()=>wing.walls))
    if(perf){
     for(const low of [false,true])await benchmark(p,low,list=>write(low?'eco':'full',list))
-   }else if(mobile||mode==='switches')await regression(p,mobile,out)
+   }else if(mobile){
+    await mobileChapter(p,out)
+    await regression(p,true,out)
+   }else if(mode==='switches')await regression(p,false,out)
    else{
     assert.ok(['wind','short','early','hand'].includes(mode))
     if(mode==='hand')await p.evaluate(()=>{wing.execute('low',true);wing.execute('still',true)})

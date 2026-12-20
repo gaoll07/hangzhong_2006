@@ -2,7 +2,10 @@ import assert from 'node:assert/strict'
 import {join} from 'node:path'
 export async function regression(p,mobile,out){
  if(mobile){
-  assert.equal(await p.locator('#storyLink').innerText(),'冒险需电脑')
+  await p.locator('[data-do=pause]').tap()
+  await p.locator('[data-do=roam]').tap()
+  await p.waitForFunction(()=>!window.wing&&document.querySelectorAll('nav button').length>=8)
+  await p.locator('#load').waitFor({state:'detached'})
   await p.locator('#duck').tap()
   await p.waitForFunction(()=>document.querySelector('#duck').getAttribute('aria-pressed')==='true')
   await p.locator('#duck').tap();await p.locator('#jump').tap()
@@ -10,7 +13,10 @@ export async function regression(p,mobile,out){
   assert.ok(await p.locator('#joy').isVisible())
   assert.ok(await p.locator('#mini').isVisible())
   await p.screenshot({path:join(out,'mobile.jpg')})
-  console.log('Touch roam, crouch, jump, nav and minimap OK');return
+  await p.locator('#storyLink').tap()
+  await p.waitForFunction(()=>!!window.wing)
+  assert.equal(await p.evaluate(()=>wing.read().stage),5)
+  console.log('Touch roam, crouch, jump, nav, minimap and return to completed adventure OK');return
  }
  const key=k=>p.keyboard.press(k)
  async function reload(){

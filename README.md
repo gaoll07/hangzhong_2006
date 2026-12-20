@@ -4,16 +4,23 @@
 
 ## 在线试玩
 
-**[进入航中 2006](https://gaoll07.github.io/hangzhong_2006/)**　电脑默认进入《最后一架纸飞机》，触屏设备进入校园漫游。无需下载，浏览器需支持 WebGL 2。
+**[进入航中 2006](https://gaoll07.github.io/hangzhong_2006/)**　手机和电脑都默认进入《最后一架纸飞机》。无需下载，浏览器需支持 WebGL 2。
 
-也可以直接打开 [校园漫游与学霸养成](https://gaoll07.github.io/hangzhong_2006/Zunyi2006.html)。电脑上可从漫游界面点击「纸飞机冒险」，在冒险里按 Esc 返回漫游。
+也可以直接打开 [校园漫游与学霸养成](https://gaoll07.github.io/hangzhong_2006/Zunyi2006.html)。从漫游界面点「纸飞机冒险」即可切换。冒险里点「暂停」或按 Esc，选择「返回原漫游」。
+
+### 手机怎么玩
+
+- 左下摇杆轻推走路，推满奔跑，另一只手在空白处滑动转向。点「转向」能直接看向下一个路标。
+- 靠近纸飞机，点金色提示拾取。到内院黄色纸翼处点「看向挥手的同学」，按住「投掷」约半秒，松手飞出。需要再试就点「召回」。
+- 上三楼拿到草图后，回石板路东头架相机。点「快门」后向上推摇杆走进画面，或直接点「自动站位」。横屏和竖屏都能拍。
+- 「纸条」里有当前目标与操作说明。手机发热或卡顿时可在「暂停」里勾选「低画质」。
 
 ## 下载试玩
 
 选一个版本下载，保存为 `.html` 文件，用支持 WebGL 2 的 Chrome 或 Edge 打开。两个版本都能离线运行，试玩无需安装 Node.js。
 
-- [下载《最后一架纸飞机》](https://github.com/gaoll07/hangzhong_2006/raw/refs/heads/main/PaperFlight.html) · 电脑键鼠进入第三人称冒险。WASD 移动，按住 Shift 奔跑，X 切换常跑。按 T 看向路标，E 拾纸，按住 J 蓄力再松手。Tab 读纸条，Esc 返回原漫游。
-- [下载校园漫游与学霸养成](https://github.com/gaoll07/hangzhong_2006/raw/refs/heads/main/Zunyi2006.html) · 支持电脑和手机。电脑上点击画面锁定鼠标，WASD 行走，Shift 奔跑，X 切换常跑，M 选地点，E 互动，G 打开手账，Esc 释放鼠标。
+- [下载《最后一架纸飞机》](https://github.com/gaoll07/hangzhong_2006/raw/refs/heads/master/PaperFlight.html) · 手机按上面的触控说明玩。电脑用键鼠，WASD 移动，按住 Shift 奔跑，X 切换常跑。按 T 看向路标，E 拾纸，按住 J 蓄力再松手。Tab 读纸条，Esc 返回原漫游。
+- [下载校园漫游与学霸养成](https://github.com/gaoll07/hangzhong_2006/raw/refs/heads/master/Zunyi2006.html) · 支持电脑和手机。电脑上点击画面锁定鼠标，WASD 行走，Shift 奔跑，X 切换常跑，M 选地点，E 互动，G 打开手账，Esc 释放鼠标。
 
 也可以在仓库根目录打开 [PaperFlight.html](PaperFlight.html) 或 [Zunyi2006.html](Zunyi2006.html) 的文件页，点击 **Download raw file** 下载。
 
@@ -33,15 +40,15 @@ npm run build
 
 ## 更新在线版
 
-GitHub Pages 从 `gh-pages` 分支根目录发布。合并到 `main` 后，在线版需单独更新。可在仓库根目录运行以下命令，直接从远端分支取文件，不会覆盖本地的 `index.html` 原型。
+GitHub Pages 从 `gh-pages` 分支根目录发布。合并到 `master` 后，在线版需单独更新。可在仓库根目录运行以下命令，直接从远端分支取文件，不会覆盖本地的 `index.html` 原型。
 
 ```sh
 (
   set -e
-  git fetch origin main gh-pages
+  git fetch origin master gh-pages
   site=$(mktemp -d)
   git worktree add --detach "$site" origin/gh-pages
-  git -C "$site" restore --source=origin/main -- PaperFlight.html Zunyi2006.html
+  git -C "$site" restore --source=origin/master -- PaperFlight.html Zunyi2006.html
   cp "$site/PaperFlight.html" "$site/index.html"
   git -C "$site" add -- index.html PaperFlight.html Zunyi2006.html
   if ! git -C "$site" diff --cached --quiet; then
@@ -54,7 +61,7 @@ GitHub Pages 从 `gh-pages` 分支根目录发布。合并到 `main` 后，在�
 
 ## 一起开发
 
-从最新的 `main` 新建分支，在 `ningbo/` 下修改源码。改建筑可从 `school.js` 开始，改人物先看 `actors.js`、`wardrobe.js` 和 `styles.js`，改剧情和互动看 `game.js` 与 `life.js`。
+从最新的 `master` 新建分支，在 `ningbo/` 下修改源码。改建筑可从 `school.js` 开始，改人物先看 `actors.js`、`wardrobe.js` 和 `styles.js`，改剧情和互动看 `game.js` 与 `life.js`。
 
 在 `ningbo/` 下运行 `node --test` 和 `npm run build`，试玩改动后提交 Pull Request。若修改校园布局，请附上对应的截图、照片或校友记忆，方便大家核对。
 
