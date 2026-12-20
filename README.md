@@ -2,6 +2,12 @@
 
 以宁波路 176 号老校区为蓝本的三维校园漫游和校园生活游戏。建筑参考历史影像与校友回忆，人物造型和剧情为创作。
 
+## 在线试玩
+
+**[进入航中 2006](https://gaoll07.github.io/hangzhong_2006/)**　电脑默认进入《最后一架纸飞机》，触屏设备进入校园漫游。无需下载，浏览器需支持 WebGL 2。
+
+也可以直接打开 [校园漫游与学霸养成](https://gaoll07.github.io/hangzhong_2006/Zunyi2006.html)。电脑上可从漫游界面点击「纸飞机冒险」，在冒险里按 Esc 返回漫游。
+
 ## 下载试玩
 
 选一个版本下载，保存为 `.html` 文件，用支持 WebGL 2 的 Chrome 或 Edge 打开。两个版本都能离线运行，试玩无需安装 Node.js。
@@ -24,6 +30,27 @@ npm run build
 ```
 
 构建会更新仓库根目录的 `PaperFlight.html` 和 `Zunyi2006.html`。修改游戏源码后，请将重新生成的两个文件一起提交，让下载版与源码保持一致。
+
+## 更新在线版
+
+GitHub Pages 从 `gh-pages` 分支根目录发布。合并到 `main` 后，在线版需单独更新。可在仓库根目录运行以下命令，直接从远端分支取文件，不会覆盖本地的 `index.html` 原型。
+
+```sh
+(
+  set -e
+  git fetch origin main gh-pages
+  site=$(mktemp -d)
+  git worktree add --detach "$site" origin/gh-pages
+  git -C "$site" restore --source=origin/main -- PaperFlight.html Zunyi2006.html
+  cp "$site/PaperFlight.html" "$site/index.html"
+  git -C "$site" add -- index.html PaperFlight.html Zunyi2006.html
+  if ! git -C "$site" diff --cached --quiet; then
+    git -C "$site" commit -m "更新航中 2006 在线试玩"
+    git -C "$site" push origin HEAD:refs/heads/gh-pages
+  fi
+  git worktree remove "$site"
+)
+```
 
 ## 一起开发
 
