@@ -57,18 +57,19 @@ export function characters(g, setParent, students, avatar){
  const tail=form([[0,.001,.001,-.114],[.078,.042,.044,-.125],[.235,.074,.068,-.09],[.433,.058,.066,-.11],[.545,.045,.053,-.054],[.563,0,0]],9)
  const oval=new T.SphereGeometry(.5,9,6), hoop=new T.TorusGeometry(.125,.008,6,30)
  const white=0xfffcf3,blue=0x2152ae,navy=0x192c43,red=0xdb463e,skin=0xffd2b7
- function actor(x,z,angle,girl=false,role='',y=.067){
+ function actor(x,z,angle,girl=false,role='',y=.067,rig=null){
   at(x,z,angle,()=>{
    const guard=role==='guard',clerk=role==='clerk',extra=role==='extra'
-   const hair=girl?pick([0x4c2b29,0x342731,0x502f29]):pick([0x28212c,0x302732,0x1b1a29])
-   const suit=guard?navy:clerk?0x35877b:blue,trim=guard?0x668299:clerk?white:0xeff6ff
+   const hair=role==='camera'?0x53382f:girl?pick([0x4c2b29,0x342731,0x502f29]):pick([0x28212c,0x302732,0x1b1a29])
+   const suit=role==='camera'?0x276686:guard?navy:clerk?0x35877b:blue,trim=guard?0x668299:clerk?white:0xeff6ff
    const ball=(X,Z,Y,w,d,h,c)=>item(extra?round:oval,X,Z,y+Y-h/2,w,d,h,c)
    const put=(geom,X,Z,Y,c,a=0,mat=plain,w=1,d=1,h=1)=>item(geom,X,Z,y+Y-h/2,w,d,h,c,a,mat)
    const hips=girl?.858:.911,neck=hips+.536
-   if(role!=='self')dark(0,0,1.05,.92,y+.009)
+   if(!rig&&role!=='self')dark(0,0,1.05,.92,y+.009)
    for(let s of [-1,1]){
     const jog=extra&&x%2>.2
     const v=jog?s*.135:s*.026
+    if(rig)setParent(rig.legs[s===1?1:0])
     at(s*.103,v,-s*.095,()=>{
      put(bottom,0,0,.083,suit,0,plain,1,1,hips/.86)
      if(!guard)box(s*.074,0,y+.165,.009,.025,hips-.185,white)
@@ -76,6 +77,7 @@ export function characters(g, setParent, students, avatar){
      box(0,.042,y+.012,.138,.227,.035,guard?0x303037:0xc5d2da)
      if(!guard)box(0,.04,y+.075,.153,.027,.034,suit)
     })
+    if(rig)setParent(rig.arms[s===1?1:0])
     const holding=['books','captain','sports','jazz'].includes(role),bx=.239*s,hand=holding||(role==='racket'&&s===1)
     const hx=(hand?(holding?.114:.237):.258)*s,hz=hand?.176:.015-v
     const hy=hips+(hand?.27:-.026),az=.201*s
@@ -87,6 +89,7 @@ export function characters(g, setParent, students, avatar){
     ball(hx,hz,hy,.083,.101,.136,skin)
     ball(hx,hz-.013,hy+.049,.103,.107,.059,suit)
    }
+   if(rig)setParent(rig.body)
    put(coat,0,0,hips,trim)
    box(0,.125,y+hips+.016,.011,.012,.472,suit)
    cyl(0,0,y+neck-.01,.127,.137,skin);cyl(0,0,y+neck-.05,.202,.088,suit)
@@ -133,11 +136,34 @@ export function characters(g, setParent, students, avatar){
      rod(.408+i*.023,-.11+i*.012,y+neck+.37-l*1.2,.408+i*.023,-.11+i*.012,y+neck+.37+l*1.2,.004,white)
     }
    }else if(extra&&rand()<.52)box(0,-.14,y+hips+.03,.306,.169,.396,pick([red,navy,0xe5b466]))
+   if(rig){
+    if(role==='pilot'){
+     for(let u of [-1,1]){
+      rod(.13*u,.083,1.24,.157*u,.063,1.398,.034,0x845d43)
+      rod(.157*u,.063,1.398,.126*u,-.184,1.296,.041,0x825b42)
+     }
+     box(0,-.162,.888,.363,.177,.394,0x906849)
+     box(0,-.219,.932,.342,.082,.24,0xcda66e)
+     box(0,-.252,1.113,.381,.055,.171,0xd8b27f)
+     for(let u of [-1,1]){
+      box(.118*u,-.283,1.018,.037,.014,.197,0x815237)
+      box(.118*u,-.295,1.056,.052,.013,.045,0xf6c275)
+     }
+     box(-.122,-.188,1.255,.139,.022,.125,0xfff8e2)
+     for(let k=0;k<6;k++)box(-.122,-.202,1.284+k*.015,.133,.004,.003,0x749eb3)
+    }else{
+     for(let u of [-1,1])rod(.12*u,.076,1.395,.066*u,.16,1.084,.018,navy)
+     box(0,.16,1.027,.194,.09,.122,0x272834)
+     ball(.03,.213,1.09,.102,.072,.102,0x70838d)
+     box(0,.145,1.345,.226,.067,.075,0xe3482d)
+    }
+    setParent(rig.head)
+   }
    const h=neck+.067
    put(head,0,0,h,white,0,face[guard?2:girl?0:1])
    put(cap,0,0,h,hair)
    for(let s of [-1,1])ball(s*.145,.01,h+.128,.051,.048,.086,skin)
-   if(role==='captain'){
+   if(role==='captain'||role==='camera'){
     for(let side of [-1,1])put(hoop,.067*side,.158,h+.144,navy,0,plain,.469,.38,.383)
     box(0,.161,y+h+.147,.026,.009,.008,navy)
    }
@@ -172,6 +198,28 @@ export function characters(g, setParent, students, avatar){
     if(guard)for(let s of [-1,1])box(s*.164,0,y+neck-.042,.113,.104,.014,navy)
    }
   })
+ }
+ if(g.story){
+  function student(role){
+   const root=new T.Group()
+   const part=(x,y)=>{
+    const joint=new T.Group(),child=new T.Group()
+    joint.position.set(x,y,0);child.position.set(-x,-y,0)
+    root.add(joint);joint.add(child)
+    return child
+   }
+   const rig={root,body:part(0,1),head:part(0,1.51),legs:[part(-.103,.893),part(.103,.893)],arms:[part(-.2,1.34),part(.2,1.34)]}
+   setParent(rig.body);actor(0,0,0,false,role,0,rig)
+   g.world.add(root);return rig
+  }
+  g.cast={pilot:student('pilot'),friend:student('camera')}
+  setParent(students)
+  actor(-68.07,-25.21,q,false,'guard',.233)
+  actor(-59,-40.83,q,true,'books')
+  actor(-61,-31.03,-q,false,'extra')
+  actor(-11,-23,pi,true,'extra')
+  actor(2,-24,q,false,'extra')
+  setParent(g.world);return
  }
  setParent(students)
  actor(-68.07,-24.7,q,false,'guard',.233)

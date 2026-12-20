@@ -1,0 +1,62 @@
+.adventure> :not(#scene,#load,#chapter,script){display:none!important}
+.adventure #scene{cursor:crosshair}
+#storyLink{color:#fff5c9}
+#chapter{position:fixed;inset:0;color:#fffbea;pointer-events:none;--serif:"Songti SC","Noto Serif CJK SC",serif;--ink:#173c4b;--ochre:#9f4b2e;--milk:#fff9e7;font:14px "Microsoft Yahei","Noto Sans CJK SC",sans-serif;background:linear-gradient(#0b262d56,transparent 22%,transparent 80%,#0b222c62)}
+#chapter [hidden]{display:none!important}
+#chapter button{pointer-events:auto;border-radius:9px;min-height:38px;padding:0 15px;font-weight:600;letter-spacing:.04em}
+#chapter button:hover{filter:brightness(1.13)}
+#chapter button:focus-visible{outline:3px solid #d79451}
+#frameTitle,#corner,#walkHint,#use,#speak,#compass,#sight,#timer,#taking,#telemetry{position:absolute}
+#frameTitle{left:3.4%;top:5.3%;display:flex;gap:13px;text-shadow:0 2px 6px #051e28}
+#frameTitle svg{width:34px;height:34px;color:#ffdc82}
+#frameTitle small{display:block;font:600 12px system-ui;letter-spacing:.16em}
+#frameTitle strong{display:block;letter-spacing:.09em;font:700 clamp(25px,2.4vw,42px)/1.56 var(--serif)}
+#goal{border-top:1px solid #fff6c58c;padding-top:8px;letter-spacing:.09em}
+#corner{right:3.4%;top:5%;display:flex;gap:9px}
+#chapter #corner button,#walkHint,#taking{border:1px solid #fff7d344;color:#fffefa;background:#132f38d6;font-size:12px;backdrop-filter:blur(9px)}
+#walkHint,#use,#speak,#sight,#taking,#timer{left:50%;transform:translateX(-50%);white-space:nowrap}
+#walkHint,#taking{bottom:5%;padding:11px 21px;border-radius:22px;letter-spacing:.07em}
+#chapter #use{bottom:15%;background:#ffe292;color:#183844;box-shadow:0 4px 20px #072a352e}
+#speak{bottom:24%;font:600 17px/1.8 var(--serif);padding:8px 22px;background:linear-gradient(90deg,transparent,#162d3ac9 10% 90%,transparent);text-shadow:0 1px 4px #132c33;text-align:center}
+#chapter.large #speak,#chapter.large #use,#chapter.large #goal{font-size:21px}
+#chapter.large #walkHint{font-size:16px}
+#compass{transform:translate(-50%,-130%);padding:6px 11px;font-size:12px;color:var(--milk);background:#163c45ee;border-radius:5px;box-shadow:0 3px 12px #1c35423b}
+#compass i{position:absolute;left:calc(50% - 8px);bottom:-17px;width:16px;height:13px;background:#ffe68f;clip-path:polygon(0 0,50% 100%,100% 0,50% 27%);filter:drop-shadow(0 3px 3px #111)}
+#sight{top:calc(50% - 10px);height:21px;width:21px;border:2px solid white;box-shadow:0 0 1px 1px #142d3c99;border-radius:50%}
+#sight i{position:absolute;left:0;bottom:-10px;height:4px;background:#ffe48d;box-shadow:0 1px 4px #152e3c}
+#viewfinder{display:none;position:absolute;inset:5%;outline:9999px solid #101e245e}
+#viewfinder span{position:absolute;width:50px;height:50px;border:3px solid #fff9d6}
+#viewfinder span:nth-child(1){border-right:0;border-bottom:0}
+#viewfinder span:nth-child(2){right:0;border-left:0;border-bottom:0}
+#viewfinder span:nth-child(3){left:0;bottom:0;border-right:0;border-top:0}
+#viewfinder span:nth-child(4){right:0;bottom:0;border-top:0;border-left:0}
+#chapter.posing #viewfinder{display:block}
+#chapter.posing :is(#frameTitle,#corner,#walkHint,#compass,#use,#speak){display:none}
+#timer{font:700 27px var(--serif);padding:9px 18px;background:#8b3928;border-radius:8px}
+#blink,#mat{position:absolute;inset:0}#blink{opacity:0;background:white}
+#mat{background:#10253794;pointer-events:auto;display:grid;place-items:center;backdrop-filter:blur(6px)}
+#mat section{position:relative;width:min(515px,93vw);max-height:91dvh;overflow:auto;touch-action:pan-y;color:var(--ink);border-radius:4px 4px 18px 4px;background:repeating-linear-gradient(#7c969a1c 0 1px,transparent 1px 29px),#fffae9;padding:32px 36px 27px;box-shadow:0 18px 70px #061e2991;line-height:1.95}
+#mat section.print{width:min(740px,94vw)}
+#mat small{letter-spacing:.15em;color:var(--ochre);font-weight:600}
+#mat h2{font:700 26px var(--serif);margin:14px 0}
+#mat p{margin:13px 0}
+#mat blockquote{margin:19px 0;color:#245484;font:600 23px/1.85 "KaiTi",var(--serif)}
+#mat .choices{display:flex;gap:7px;margin-top:21px;flex-wrap:wrap}
+#mat button{background:#e2ebdf;color:#21423f}
+#mat .ink{background:var(--ink);color:#fff3ce}
+#mat .options{display:grid;grid-template-columns:1fr 1fr;margin:16px 0}
+#mat label{display:flex;align-items:center;gap:7px;cursor:pointer}
+#mat input{accent-color:var(--ink)}
+#mat .saveText{font-size:12px;color:#527076}
+#mat figure{margin:0;padding:7px;background:white;box-shadow:1px 4px 15px #513d142e}
+#mat img{width:100%;max-height:50vh;object-fit:contain;display:block}
+#mat figcaption{text-align:center;color:#264864;font:600 20px/2 "KaiTi",var(--serif);padding-top:6px}
+#mat .sketch{width:100%;height:auto;color:#315c8c}
+#telemetry{top:21%;left:2%;background:#001922cf;padding:10px;max-width:90%}
+@media(max-width:720px){#tray #storyLink{font-size:11px;padding:7px}#tray{flex-wrap:wrap;max-width:86vw}#walkHint{white-space:normal;width:90%}}
+
+#ambient{position:absolute;bottom:6%;left:3%;text-shadow:0 1px 3px #122;font-size:13px;background:#173c4b95;padding:4px;border-radius:5px}
+#chapter.large #ambient{font-size:18px}
+@media(max-width:1080px){#ambient{bottom:14%}}
+@media(prefers-reduced-motion:no-preference){#chapter:not(.still) .print figure{animation:develop .6s ease-out}#chapter:not(.still) .print figcaption{animation:develop .55s .5s both}}
+@keyframes develop{from{opacity:.12;transform:translateY(6px) rotate(-1deg)}to{opacity:1;transform:none}}

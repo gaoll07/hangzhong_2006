@@ -16,6 +16,12 @@ npm run build
 
 点击画面锁定鼠标，按 WASD 行走、M 选地点、E 互动、G 打开手账，按 Esc 释放鼠标。
 
+## 最后一架纸飞机
+
+构建也会生成 `PaperFlight.html`。电脑打开即从校门进入第三人称样章「三楼有人」。按 T 看向路标，E 拾纸，按住 J 蓄力再松手。Tab 可以读纸条，Esc 可回到原漫游。手机保留原漫游。
+
+[试玩路线、验收记录和复测方法](CHAPTER.md)
+
 ## 一起开发
 
 从最新的 `main` 新建分支，在 `ningbo/` 下修改源码。改建筑可从 `school.js` 开始，改人物看 `actors.js`，改剧情和互动看 `game.js` 与 `life.js`。
