@@ -1,6 +1,6 @@
 // Boxes are expanded in X/Z at build time. Use short integration steps so
 // low frame rates don't let a player pass through a thin wall or stair riser.
-export function walker(walls){
+export function walker(walls,options={}){
  const grid=new Map()
  const cell=(x,z)=>Math.floor(x/8)+256*Math.floor(z/8)
  for(const b of walls){
@@ -32,6 +32,7 @@ export function walker(walls){
   Object.assign(hero,{x,z,y:h.floor,vy:0,eye:h.floor+1.62,crouch:false,grounded:true})
  }
  function attempt(x,z){
+  if(options.inside&&!options.inside(x,z))return
   if(Math.abs(x)>99||Math.abs(z)>171)return
   const {floor,ceiling}=bounds(x,z,hero.y,hero.grounded?.238:0)
   if(ceiling-Math.max(hero.y,floor)<body-eps)return
@@ -46,12 +47,12 @@ export function walker(walls){
    let h=bounds(p.x,p.z,p.y,0)
    p.crouch=duck||h.ceiling-p.y<1.8-eps
    body=p.crouch?1.09:1.8
-   if(p.grounded)grace=.08
+   if(p.grounded)grace=.1
    if(buffer>0&&grace>0&&h.ceiling-p.y>body+.08){
     p.vy=p.crouch?4.1:5.45;p.grounded=false;buffer=grace=0
    }
    buffer-=t;grace-=t
-   const speed=(p.crouch?1.8:run?7.65:3.9)*t/Math.max(1,Math.hypot(side,forward))
+   const speed=(p.crouch?1.8:run?(options.run??7.65):(options.speed??3.9))*t/Math.max(1,Math.hypot(side,forward))
    const dx=(side*Math.cos(yaw)+forward*Math.sin(yaw))*speed
    const dz=(side*Math.sin(yaw)-forward*Math.cos(yaw))*speed
    if(dx)attempt(p.x+dx,p.z)
@@ -72,5 +73,5 @@ export function walker(walls){
   }
   return oldX!==p.x||oldZ!==p.z||oldEye!==p.eye||t0!==p.y
  }
- return {hero,spawn,update,jump:()=>buffer=.13,stop:()=>buffer=0}
+ return {hero,spawn,update,jump:()=>buffer=.12,stop:()=>buffer=0}
 }

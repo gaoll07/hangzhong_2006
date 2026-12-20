@@ -66,11 +66,12 @@ aside{flex-direction:column;top:20px;gap:6px}aside button,aside button:first-chi
 #keys kbd{padding:2px 6px;border-radius:5px;background:#ffffff1a;border:1px solid #fff5d759;font:600 12px system-ui;color:#ffdfa0}
 @media(max-width:720px),(max-height:500px){.intro:not(.hide) #keys{display:none}}
 /*GAME*/
+/*WING*/
 </style></head>
-<body>
+<body data-entry="roam">
 <canvas id="scene" aria-label="宁波路校区三维场景"></canvas><div id="veil"></div>
 <header><h1>遵义航天中学<b>2006</b></h1><div>贵州 · 遵义　 /　宁波路 176 号</div></header>
-<div id="tray"><button id="life"></button><button id="places"><kbd>M</kbd> 地点</button></div>
+<div id="tray"><button id="life"></button><button id="places"><kbd>M</kbd> 地点</button><button id="storyLink">纸飞机冒险</button></div>
 <button id="interact" hidden></button><aside></aside><nav aria-label="校园地点"></nav><button id="info"></button><button id="clean" aria-label="显示界面"></button><canvas id="mini" width="236" height="358" aria-label="当前位置，上北下南"></canvas><div id="joy"><i></i></div><div id="actions"><button id="duck" aria-pressed="false"><svg viewBox="0 0 24 24"><circle cx="16" cy="4" r="2.3"/><path d="m5 14 7-6 4 4h5m-9-4-3 6 7 1-4 6H4"/></svg>蹲下</button><button id="jump"><svg viewBox="0 0 24 24"><path d="M12 17V3m-7 7 7-7 7 7M4 21h16"/></svg>跳跃</button></div><i id="aim"></i><span id="stance">蹲姿</span><div id="keys">点击锁定鼠标　<kbd>WASD</kbd>移动 <kbd>Shift</kbd>跑步 <kbd>空格</kbd>跳跃 <kbd>C</kbd>蹲下</div><div id="hint" role="status"></div>
 <dialog><button id="close" aria-label="关闭"></button><h2>宁波路的航中</h2>
 <div class="actions"><button id="save">保存画面</button><button id="full">全屏切换</button><button id="map">正北俯视</button></div>

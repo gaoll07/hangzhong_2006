@@ -1,16 +1,24 @@
+import {startStory} from './story.js'
 import {characters} from './actors.js'
 import {school} from './school.js'
 import * as T from 'three'
 import {ui} from './ui.js'
 const $=s=>document.querySelector(s), canvas=$('#scene')
+const storyRequested=location.hash==='#story'||(document.body.dataset.entry==='story'&&location.hash!=='#roam')
+const touch=matchMedia('(pointer:coarse)').matches
+const story=storyRequested&&!touch
+function switchMode(hash){location.hash=hash;location.reload()}
+$('#storyLink').onclick=()=>{if(touch)alert('第三人称冒险请用桌面浏览器和键鼠体验。手机可以继续漫游和学霸养成。');else switchMode('story')}
+if(touch&&storyRequested)$('#storyLink').textContent='冒险需电脑'
+if(story)document.body.classList.add('adventure')
 let r
-try{r=new T.WebGLRenderer({canvas,antialias:true,preserveDrawingBuffer:true,powerPreference:"high-performance"})}
+try{r=new T.WebGLRenderer({canvas,antialias:!story,preserveDrawingBuffer:true,powerPreference:"high-performance"})}
 catch(e){document.body.classList.add('fallback');$('#load').innerHTML='当前浏览器未启用 WebGL 2，正在显示校园鸟瞰图。请用支持硬件加速的浏览器漫游。';throw e}
 const world=new T.Scene(),cam=new T.PerspectiveCamera(46,1,.08,1900)
 const sky=new T.HemisphereLight(0xfffaff,0xe8d7c7,1.73),sun=new T.DirectionalLight(0xffefcc,2.1)
 world.add(sky,sun);r.shadowMap.enabled=true;r.shadowMap.type=T.PCFSoftShadowMap
 sun.castShadow=true
-const mobile=matchMedia('(pointer:coarse)').matches,S=mobile?2048:4096
+const mobile=matchMedia('(pointer:coarse)').matches,S=story?2048:mobile?2048:4096
 sun.shadow.mapSize.set(S,S)
 Object.assign(sun.shadow.camera,{left:-190,right:190,top:184,bottom:-184,near:1,far:810})
 sun.shadow.normalBias=.075;sun.shadow.bias=-.00023;sun.shadow.camera.updateProjectionMatrix()
@@ -44,7 +52,16 @@ function at(x,z,a,fn){
 }
 function item(g,x,z,y,w,d,h,c,a=0,m=plain,pitch=0,tilt=0,cast=shadows){
  const [X,Z]=pos(x,z)
- const tile=cast?54:170
+ if(story&&parent===world){
+  // Keep the existing silhouettes and mountains. Avoid sending tiny distant
+  // details of neighbouring streets and the far end of campus to the GPU.
+  const distance=hypot(Math.max(0,Math.abs(X+31)-50),Math.max(0,Math.abs(Z+34)-25))
+  if(distance>65&&Math.max(w,d,h)<(distance>105?9:2.9))return
+  if(distance>39&&Math.max(w,d,h)<1.5)return
+  if(distance>5&&g===round&&w>1)g=ball
+  if(distance>15)cast=false
+ }
+ const tile=story?41:cast?54:170
  const cell=(g===cube||g===round||g===ball||g===pole||g===pine)&&parent===world?[Math.floor(X/tile),Math.floor(Z/tile)]:[]
  const key=[parent.id,g.id,m.id,+cast,...cell].join('/')
  if(!groups.has(key))groups.set(key,{g,m,parent,cast,items:[]})
@@ -58,7 +75,7 @@ function rod(x,z,y,X,Z,Y,d,c){
  item(pole,(x+X)/2,(z+Z)/2,(y+Y-L)/2,d,d,L,c,atan2(Z-z,X-x),plain,0,-Math.acos((Y-y)/L))
 }
 function cyl(x,z,y,d,h,c){item(pole,x,z,y,d,d,h,c)}
-function solid(x,z,w,d,a=0,lo=0,hi=75,pad=.245){walls.push([...pos(x,z),w/2+pad,d/2+pad,cos(angle+a),sin(angle+a),lo+floorY,hi+floorY])}
+function solid(x,z,w,d,a=0,lo=0,hi=75,pad=.245){walls.push([...pos(x,z),w/2+pad,d/2+pad,cos(angle+a),sin(angle+a),lo+floorY,hi+floorY,pad])}
 function blob(x,z,y,w,d,h,c,g=ball){item(g,x,z,y-h/2,w,d,h,c,rand()*6,shade,rand()*.35,rand()*.3)}
 function flat(x,z,y,w,d,c,m=plain,a=0){item(plane,x,z,y-d/2,w,1,d,c,a,m,-half,0,false)}
 function dark(x,z,w,d,y=.048){flat(x,z,y,w,d,0xffffff,contact)}
@@ -82,10 +99,11 @@ function sign(x,z,y,w,h,txt,col='#873931',bg='',a=0,font='serif',weight=700){
  item(plane,x,z,y-h/2,w,1,h,0xffffff,a,ink.get(key),0,0,false)
 }
 function bake(){
+ const moving=story?new Set(Object.values(g.cast).map(actor=>actor.root)):null
  for(const {g,m,parent,cast,items} of groups.values()){
  const mesh=new T.InstancedMesh(g,m,items.length)
  items.forEach(([matrix,color],i)=>{mesh.setMatrixAt(i,matrix);mesh.setColorAt(i,color)})
- mesh.receiveShadow=m!==contact;mesh.castShadow=cast;parent.add(mesh)
+ mesh.receiveShadow=m!==contact;mesh.castShadow=cast&&!(story&&moving.has(parent.parent?.parent));parent.add(mesh)
  }
  groups.clear()
 }
@@ -861,7 +879,7 @@ function light(i){
  skyMat.uniforms.high.value.setHex(blue);skyMat.uniforms.low.value.setHex(glow)
  r.shadowMap.needsUpdate=true
 }
-const g={T,world,mobile,props,onLevel,under:(group,fn)=>{const prev=parent;parent=group;fn();parent=prev},box,rod,cyl,solid,bar,at,flat,tiles,paving,sign,windowPane,blob,item,pole,pine,ball,cube,round,plain,shade,texture,plane,rand,pick,metal,wood,wall,stone,green,ivory,slate,white,red,tree,bench,hedge,dark}
+const g={story,T,world,mobile,props,onLevel,under:(group,fn)=>{const prev=parent;parent=group;fn();parent=prev},box,rod,cyl,solid,bar,at,flat,tiles,paving,sign,windowPane,blob,item,pole,pine,ball,cube,round,plain,shade,texture,plane,rand,pick,metal,wood,wall,stone,green,ivory,slate,white,red,tree,bench,hedge,dark}
 light(0);landscape();street();campus();field();city()
 const mirror=school(g)
 const avatar=new T.Group()
@@ -869,4 +887,5 @@ characters(g,p=>parent=p,students,avatar)
 bake()
 avatar.traverse(obj=>obj.layers.set(1))
 world.add(avatar)
-ui({world,cam,r,students,light,walls,T,mirror,avatar,props})
+if(story)startStory({...g,sky,sun,skyMat,cam,r,students,light,walls,mirror,roam:()=>switchMode('roam')})
+else ui({world,cam,r,students,light,walls,T,mirror,avatar,props})
